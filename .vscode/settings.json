@@ -1,3 +1,7 @@
 {
-    "java.configuration.updateBuildConfiguration": "interactive"
+    "java.configuration.updateBuildConfiguration": "interactive",
+    "java.project.referencedLibraries": [
+        "/home/theo/javafx-sdk-21.0.9/lib/*.jar"
+    ],
+    "java.debug.settings.vmArgs": "--module-path /home/theo/javafx-sdk-21.0.9/lib --add-modules javafx.controls,javafx.fxml"
 }
