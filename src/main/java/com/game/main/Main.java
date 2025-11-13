@@ -5,8 +5,9 @@ import javafx.scene.Scene;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+import javafx.geometry.Pos;
 import javafx.scene.control.Button;
-import javafx.scene.control.Label;
 import javafx.stage.Stage;
 
 import java.io.File;
@@ -22,11 +23,11 @@ public class Main extends Application {
         // Charger l'image d'accueil
         Image img = loadImage("/image/Accueil_Epibagarre.png");
 
-            ImageView iv = new ImageView(img);
-            iv.setPreserveRatio(true);
-            iv.setFitWidth(1900);
-            iv.setFitHeight(1080);
-            root.getChildren().add(iv);
+            ImageView accueilIv = new ImageView(img);
+            accueilIv.setPreserveRatio(true);
+            accueilIv.setFitWidth(1900);
+            accueilIv.setFitHeight(1080);
+            root.getChildren().add(accueilIv);
 
         // Bouton Start
         Button startBtn = new Button();
@@ -39,10 +40,75 @@ public class Main extends Application {
             startBtn.setStyle("-fx-background-color: transparent;");
 
         startBtn.setOnAction(e -> {
-            StackPane gameRoot = new StackPane();
-            gameRoot.getChildren().add(new Label("Jeu démarré"));
-            Scene gameScene = new Scene(gameRoot, 1900, 1080);
-            stage.setScene(gameScene);
+            // masquer l'écran d'accueil et le bouton start
+            root.getChildren().remove(accueilIv);
+            root.getChildren().remove(startBtn);
+
+            // afficher le Background.png en plein écran (même scene)
+            Image bgImg = loadImage("/image/Background.png");
+                ImageView bgIv = new ImageView(bgImg);
+                bgIv.setPreserveRatio(true);
+                bgIv.setFitWidth(1900);
+                bgIv.setFitHeight(1080);
+                // ajouter en première position (arrière-plan)
+                root.getChildren().add(0, bgIv);
+
+            // Créer une nouvelle page (VBox) avec 3 boutons verticalement : Solo, 2players, Rules
+            VBox menuBox = new VBox(100); // espacement entre boutons
+            menuBox.setAlignment(Pos.CENTER);
+
+            // Créer les boutons en utilisant des images stockées dans /image
+            Button soloBtn = new Button();
+            Button twoPlayersBtn = new Button();
+            Button rulesBtn = new Button();
+
+            Image soloImg = loadImage("/image/Solo_Btn.png");
+            Image twoImg = loadImage("/image/2players_Btn.png");
+            Image rulesImg = loadImage("/image/Rules_Btn.png");
+
+            ImageView soloIv = soloImg != null ? new ImageView(soloImg) : null;
+            ImageView twoIv = twoImg != null ? new ImageView(twoImg) : null;
+            ImageView rulesIv = rulesImg != null ? new ImageView(rulesImg) : null;
+
+            if (soloIv != null) {
+                soloIv.setPreserveRatio(true);
+                soloIv.setFitWidth(400);
+                soloBtn.setGraphic(soloIv);
+            } else {
+                soloBtn.setText("Solo");
+            }
+
+            if (twoIv != null) {
+                twoIv.setPreserveRatio(true);
+                twoIv.setFitWidth(400);
+                twoPlayersBtn.setGraphic(twoIv);
+            } else {
+                twoPlayersBtn.setText("2players");
+            }
+
+            if (rulesIv != null) {
+                rulesIv.setPreserveRatio(true);
+                rulesIv.setFitWidth(400);
+                rulesBtn.setGraphic(rulesIv);
+            } else {
+                rulesBtn.setText("Rules");
+            }
+
+            // Boutons transparents pour ne pas afficher de fond autour des images
+            String imgBtnStyle = "-fx-background-color: transparent;";
+            soloBtn.setStyle(imgBtnStyle);
+            twoPlayersBtn.setStyle(imgBtnStyle);
+            rulesBtn.setStyle(imgBtnStyle);
+
+            menuBox.getChildren().addAll(soloBtn, twoPlayersBtn, rulesBtn);
+
+            // Ajouter la boîte de menu au-dessus du background
+            root.getChildren().add(menuBox);
+
+            // Actions temporaires pour les boutons (à adapter)
+            soloBtn.setOnAction(ev -> System.out.println("Solo sélectionné"));
+            twoPlayersBtn.setOnAction(ev -> System.out.println("2players sélectionné"));
+            rulesBtn.setOnAction(ev -> System.out.println("Rules sélectionné"));
         });
 
     // Déplacer le bouton
