@@ -5,7 +5,6 @@ import java.util.Random;
 public class Bot extends Character{
 
     protected Random random = new Random(); 
-    protected Character character; 
     protected Attack attack; 
     protected State state; 
     protected Player player; 
@@ -69,34 +68,47 @@ private boolean reactToPlayer() {
 
 
 // calculer distance entre bot et player 
+
 private float distanceToPlayer(){
     return Math.abs(player.getX() - this.getX()); // distance absolue
 }
 
-// attaquer en fonction de la distance 
 
-public void attackBasedOnDistance(){
-
+public void attackBasedOnDistance() {
     float distance = distanceToPlayer();
 
-    if (distance < 50) { // proche donc coup de poing 
-        attack.goPunch();
-    } else if (distance < 70) {
-        attack.goKick();
-    } else if (distance < 100) { // moins proche donc coup de poing en l'air 
-        attack.goHeightPunch(); 
-    } else if (distance < 120) { // encore moins proche donc coup de pied en l'air
-        attack.goHeightKick();
-    } else if (distance < 150) { // encore plus loin donc coup de poing rapide
-        attack.goSpeedPunch();
-    } else { // s'il est bcp trop loin, il s'approche du player 
-        moveright();
-        state = State.MOVE; 
+    // trop loin donc le bot s'approche
+    if (distance > 150) {
+        moveright(); // le bot se rapproche du joueur
+        state = State.MOVE;
+        return;
     }
 
-    state = State.ATTACK; 
+    // joueur à portée = attaque stratégique
+    int chance = random.nextInt(100);
+    if (chance < 80) { 
+        if (distance < 50) {           // très proche = coup de poing
+            attack.goPunch();
+        } else if (distance < 70) {    // proche = coup de pied
+            attack.goKick();
+        } else if (distance < 90) {    // distance moyenne = coup de poing rapide
+            attack.goSpeedPunch();
+        } else if (distance < 110) {   // un peu plus loin = coup de pied rapide
+            attack.goSpeedKick();
+        } else if (distance < 130) {   // encore plus loin = coup de poing en l'air
+            attack.goHeightPunch();
+        } else {                        // presque à la limite = coup de pied en l'air
+            attack.goHeightKick();
+        }
+    } else { 
+        // 20% du temps = attaque aléatoire
+        chooserandomattack();
+    }
 
+    state = State.ATTACK;
 }
+
+
 
 // quelle action attaquer ou se deplacer 
 
@@ -128,7 +140,7 @@ if (proba < 30) {
 
 }
 
-// decider de l'attaque si c'est l'action choisi 
+// decider de l'attaque random
 
 public void chooserandomattack(){
 
