@@ -1,2 +1,8 @@
-com/game/Main.class
+com/game/model/Attack.class
+com/game/main/Main.class
+com/game/model/Skin.class
+com/game/model/Character.class
+com/game/model/MapType.class
+com/game/model/Name.class
+com/game/model/State.class
 com/game/App.class
