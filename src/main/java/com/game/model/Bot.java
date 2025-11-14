@@ -14,6 +14,7 @@ public class Bot extends Character{
     protected static final long DECISION_INTERVAL = 500; // une décision toutes les demi secondes 
 
 // constructeur 
+
     public Bot(Name name, int health, int x, int y, Player player){
         super(name, health, x, y);
         this.attack = new Attack();
@@ -22,45 +23,57 @@ public class Bot extends Character{
     }
 
 // le bot réagit aux actions du player 
-private boolean reactToPlayer(){
-    // si le joueur attaque, le bot recule
-    if(player.isattacking() && distanceToPlayer() < 80){
-        moveleft();
-        state = State.MOVE;
-        return true; 
+
+private boolean reactToPlayer() {
+    float distance = distanceToPlayer();
+
+    // si le joueur attaque
+    if (player.isattacking()) {
+        if (distance < 50) {        // quand trop proche alors bot va reculer
+            moveleft();
+            state = State.MOVE;
+        } else if (distance > 120) { // quand trop loin alors le bot va s'approcher
+            moveright();
+            state = State.MOVE;
+        }
+        return true;
     }
-    // si le joueur saute, le bot attaque 
-    if (player.isjumping()){
-        attack.goHeightKick(); 
+
+    // Si le joueur saute on attaque si le bot est proche
+    if (player.isjumping() && distance < 100) {
+        attack.goHeightKick();
         state = State.ATTACK;
-        return true; 
+        return true;
     }
 
-    // si le joueur avance, le bot recul 
-
-    if (player.velocityX > 0){
-        moveleft();
-        state = State.MOVE;
-        return true; 
+    // si le joueur avance, reculer si trop proche, sinon rester
+    if (player.velocityX > 0) { // zero c'est quand le joueur ne bouge pas 
+        if (distance < 60) {   // trop proche
+            moveleft();
+            state = State.MOVE;
+            return true;
+        }
     }
 
-    // si le joueur recul, le bot avance 
-
-    if (player.velocityX < 0){
-        moveright();
-        state = State.MOVE;
-        return true; 
+    // si le joueur recule, le bot avance si trop loin
+    if (player.velocityX < 0) {
+        if (distance > 100) {  // trop loin
+            moveright();
+            state = State.MOVE;
+            return true;
+        }
     }
 
     return false; 
 }
 
-// calculer distance 
+
+// calculer distance entre bot et player 
 private float distanceToPlayer(){
     return Math.abs(player.getX() - this.getX()); // distance absolue
 }
 
-// attaquer en fonction de la disance 
+// attaquer en fonction de la distance 
 
 public void attackBasedOnDistance(){
 
@@ -68,6 +81,8 @@ public void attackBasedOnDistance(){
 
     if (distance < 50) { // proche donc coup de poing 
         attack.goPunch();
+    } else if (distance < 70) {
+        attack.goKick();
     } else if (distance < 100) { // moins proche donc coup de poing en l'air 
         attack.goHeightPunch(); 
     } else if (distance < 120) { // encore moins proche donc coup de pied en l'air
@@ -83,22 +98,30 @@ public void attackBasedOnDistance(){
 
 }
 
+// quelle action attaquer ou se deplacer 
+
 public void decideaction(){
 
+float distance = distanceToPlayer(); 
+
+// attaquer si on est assez proche 
+if (distance < 150) {
+    attackBasedOnDistance();
+    return; 
+}
+
+// sinon on fait des mouvements en random 
 int proba = random.nextInt(100); // generer un nbr aleatoire pour creer des proba
 
-if (proba < 20) {
+if (proba < 30) {
     moveleft();
     state = State.MOVE;
-} else if (proba < 30) {
-    jump(); 
-    state = State.JUMP; 
-} else if (proba < 50) {
-    moveright();
-    state = State.MOVE;
-} else if (proba < 80) {
-    chooserandomattack();
-    state = State.ATTACK; 
+} else if (proba < 60) {
+    moveright(); 
+    state = State.MOVE; 
+} else if (proba < 75) {
+    jump();
+    state = State.JUMP;
 } else {
     state = State.IDLE; 
 }
