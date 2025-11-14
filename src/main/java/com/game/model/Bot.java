@@ -8,16 +8,80 @@ public class Bot extends Character{
     protected Character character; 
     protected Attack attack; 
     protected State state; 
+    protected Player player; 
+
+    protected long lastDecisionTime = 0;
+    protected static final long DECISION_INTERVAL = 500; // une décision toutes les demi secondes 
 
 // constructeur 
-    public Bot(Name name, int health, int x, int y){
+    public Bot(Name name, int health, int x, int y, Player player){
         super(name, health, x, y);
         this.attack = new Attack();
         this.state = State.IDLE; 
+        this.player = player; 
     }
 
-// decider l'action en fonction action du joueur 
+// le bot réagit aux actions du player 
+private boolean reactToPlayer(){
+    // si le joueur attaque, le bot recule
+    if(player.isattacking() && distanceToPlayer() < 80){
+        moveleft();
+        state = State.MOVE;
+        return true; 
+    }
+    // si le joueur saute, le bot attaque 
+    if (player.isjumping()){
+        attack.goHeightKick(); 
+        state = State.ATTACK;
+        return true; 
+    }
 
+    // si le joueur avance, le bot recul 
+
+    if (player.velocityX > 0){
+        moveleft();
+        state = State.MOVE;
+        return true; 
+    }
+
+    // si le joueur recul, le bot avance 
+
+    if (player.velocityX < 0){
+        moveright();
+        state = State.MOVE;
+        return true; 
+    }
+
+    return false; 
+}
+
+// calculer distance 
+private float distanceToPlayer(){
+    return Math.abs(player.getX() - this.getX()); // distance absolue
+}
+
+// attaquer en fonction de la disance 
+
+public void attackBasedOnDistance(){
+
+    float distance = distanceToPlayer();
+
+    if (distance < 50) { // proche donc coup de poing 
+        attack.goPunch();
+    } else if (distance < 100) { // moins proche donc coup de poing en l'air 
+        attack.goHeightPunch(); 
+    } else if (distance < 120) { // encore moins proche donc coup de pied en l'air
+        attack.goHeightKick();
+    } else if (distance < 150) { // encore plus loin donc coup de poing rapide
+        attack.goSpeedPunch();
+    } else { // s'il est bcp trop loin, il s'approche du player 
+        moveright();
+        state = State.MOVE; 
+    }
+
+    state = State.ATTACK; 
+
+}
 
 public void decideaction(){
 
@@ -76,8 +140,29 @@ private String getCurrentAttackName() {
 
 @Override
 public void update(){
+    
     super.update();
 
+    long now = System.currentTimeMillis();
+
+    // si le bot attaque, pas de decision prise 
+    if (attackIsActive()){
+        return; 
+    }
+
+    // bot react aux actions joueur 
+
+    if(reactToPlayer()){
+        return;
+    }
+    
+    // si une demi seconde est passé, on prend une nouvelle décision 
+    if (now - lastDecisionTime >= DECISION_INTERVAL){
+            decideaction();
+            lastDecisionTime = now; 
+        }
+
+    
     switch (state) {
         
         case MOVE -> { // il ne bouge pas en continu
@@ -100,5 +185,3 @@ public void update(){
 
 }
 
-// rajouter la vitesse d'attaque en mode prise de décision toutes les secondes 
-// tester 
