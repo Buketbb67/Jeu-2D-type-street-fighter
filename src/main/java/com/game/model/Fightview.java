@@ -27,7 +27,7 @@ public class Fightview {
         
         this.playerview = new Playerview(player);
         this.botview = new Botview(bot); 
-        background = new Image("file:main/image/Fightplace.png");
+        background = new Image("/image/Fightplace.png");
 
         canvas = new Canvas(800, 600); // taille du fight, à adapter
         gc = canvas.getGraphicsContext2D();
