@@ -35,7 +35,7 @@ public class Main extends Application {
 
             ImageView ivBtn = new ImageView(startImg);
             ivBtn.setPreserveRatio(true);
-            ivBtn.setFitWidth(1000); // taille du bouton, ajuste si nécessaire
+            ivBtn.setFitWidth(400); // taille du bouton, ajuste si nécessaire
             startBtn.setGraphic(ivBtn);
             startBtn.setStyle("-fx-background-color: transparent;");
 
