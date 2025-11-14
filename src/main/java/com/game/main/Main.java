@@ -70,29 +70,17 @@ public class Main extends Application {
             ImageView twoIv = twoImg != null ? new ImageView(twoImg) : null;
             ImageView rulesIv = rulesImg != null ? new ImageView(rulesImg) : null;
 
-            if (soloIv != null) {
                 soloIv.setPreserveRatio(true);
                 soloIv.setFitWidth(400);
                 soloBtn.setGraphic(soloIv);
-            } else {
-                soloBtn.setText("Solo");
-            }
 
-            if (twoIv != null) {
                 twoIv.setPreserveRatio(true);
                 twoIv.setFitWidth(400);
                 twoPlayersBtn.setGraphic(twoIv);
-            } else {
-                twoPlayersBtn.setText("2players");
-            }
 
-            if (rulesIv != null) {
                 rulesIv.setPreserveRatio(true);
                 rulesIv.setFitWidth(400);
                 rulesBtn.setGraphic(rulesIv);
-            } else {
-                rulesBtn.setText("Rules");
-            }
 
             // Boutons transparents pour ne pas afficher de fond autour des images
             String imgBtnStyle = "-fx-background-color: transparent;";
