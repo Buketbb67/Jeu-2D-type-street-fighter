@@ -8,6 +8,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.stage.Stage;
 
 import java.io.File;
@@ -96,7 +97,75 @@ public class Main extends Application {
             // Actions temporaires pour les boutons (à adapter)
             soloBtn.setOnAction(ev -> System.out.println("Solo sélectionné"));
             twoPlayersBtn.setOnAction(ev -> System.out.println("2players sélectionné"));
-            rulesBtn.setOnAction(ev -> System.out.println("Rules sélectionné"));
+
+            // Ouvrir une scène séparée pour afficher les touches du jeu
+            rulesBtn.setOnAction(ev -> {
+
+                VBox rulesBox = new VBox(18);
+                rulesBox.setAlignment(Pos.CENTER);
+
+                Label title = new Label("Rules");
+                title.setStyle("-fx-text-fill: black; -fx-font-size: 28px; -fx-font-weight: bold;");
+
+                Label l1 = new Label("Left -> Q");
+                Label l2 = new Label("Right -> D");
+                Label l3 = new Label("Jump -> Z or Space");
+                Label l4 = new Label("Punch -> A");
+                Label l5 = new Label("Kick -> E");
+                Label l6 = new Label("Speed Punch -> Left or Right + A");
+                Label l7 = new Label("Speed Kick -> Left or Right + E");
+                Label l8 = new Label("Height Punch -> Jump + A");
+                Label l9 = new Label("Height Kick -> Jump + E");
+
+                String lblStyle = "-fx-text-fill: black; -fx-font-size: 20px;";
+                l1.setStyle(lblStyle);
+                l2.setStyle(lblStyle);
+                l3.setStyle(lblStyle);
+                l4.setStyle(lblStyle);
+                l5.setStyle(lblStyle);
+                l6.setStyle(lblStyle);
+                l7.setStyle(lblStyle);
+                l8.setStyle(lblStyle);
+                l9.setStyle(lblStyle);
+
+                Button backBtn = new Button();
+                // Utiliser l'image Back_Btn.png si elle existe
+                Image backImg = loadImage("/image/Back_Btn.png");
+                    ImageView backIv = new ImageView(backImg);
+                    backIv.setPreserveRatio(true);
+                    backIv.setFitWidth(100);
+                    // laisser le bouton gérer les clics
+                    backIv.setMouseTransparent(true);
+                    backBtn.setPickOnBounds(false);
+                    backBtn.setGraphic(backIv);
+                    backBtn.setStyle("-fx-background-color: transparent;");
+
+                // Construire la scène des règles et permettre de revenir à la scène principale
+                StackPane rulesRoot = new StackPane();
+                rulesBox.getChildren().addAll(title, l1, l2, l3, l4, l5, l6, l7, l8, l9, backBtn);
+
+                // Créer la scène des règles
+                Scene rulesScene = new Scene(rulesRoot, scene.getWidth(), scene.getHeight());
+
+                // Charger et ajouter l'image de background pour la scène des règles (si disponible)
+                Image rulesBg = loadImage("/image/Background.png");
+                    ImageView rulesBgIv = new ImageView(rulesBg);
+                    rulesBgIv.setPreserveRatio(true);
+                    rulesBgIv.setFitWidth(1900);
+                    rulesBgIv.setFitHeight(1080);
+                    rulesBgIv.setMouseTransparent(true);
+                    rulesRoot.getChildren().add(rulesBgIv);
+
+                // Ajouter le panneau de règles par-dessus
+                rulesRoot.getChildren().add(rulesBox);
+
+                // Au clic sur back, revenir à la scene principale
+                backBtn.setOnAction(backEv -> {
+                    stage.setScene(scene);
+                });
+
+                stage.setScene(rulesScene);
+            });
         });
 
     // Déplacer le bouton
