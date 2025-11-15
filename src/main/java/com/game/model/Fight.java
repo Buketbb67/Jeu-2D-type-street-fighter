@@ -3,12 +3,14 @@ package com.game.model;
 import javafx.animation.AnimationTimer;
 
 public class Fight {
+    
+    protected Fightview fightView; 
     protected Player player; 
     protected Bot bot; 
 
     protected boolean startedFight = false; 
     protected final long COUNTDOWN_DURATION = 3000; // 3 sec de compte à rebours
-
+    protected long countdownStart;
     protected AnimationTimer gameLoop; 
 
 // constructeur 
@@ -57,11 +59,12 @@ private void runGameLoop() {
 
     // boucle de combat 
 
-    while (player.getHealth() > 0 && bot.getHealth() > 0) {
-        player.update();
-        bot.update();
-        fightView.render(); // redessine le décor et personnages
+if (player.getHealth() > 0 && bot.getHealth() > 0) {
+    player.update();
+    bot.update();
+    fightView.render();
 }
+
 
 }
 
