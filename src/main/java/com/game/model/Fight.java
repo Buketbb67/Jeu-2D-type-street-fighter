@@ -18,6 +18,7 @@ public class Fight {
     public Fight(Player player, Bot bot){
         this.player = player;
         this.bot = bot; 
+        this.fightView = fightView; 
     }
 
 // compte à rebours pour lancer combat 
@@ -47,12 +48,13 @@ private void runGameLoop() {
             int secondsLeft = 3 - (int)(elapsed / 1000); // cette formule permet de convertir les millisecondes en secondes 
 
             
-            System.out.println("Début dans : " + secondsLeft);
+            fightView.showCountdown(secondsLeft);
             return; // NE PAS CONTINUER TANT QUE LE COMBAT N'A PAS COMMENCÉ
         }
 
         // compte à rebours terminé donc le combat commence !
         startedFight = true;
+        fightView.showFightStart(); 
         System.out.println("FIGHT !");
         return;
     }
@@ -65,9 +67,24 @@ if (player.getHealth() > 0 && bot.getHealth() > 0) {
     fightView.render();
 }
 
+else {
+    endFight();
+}
 
 }
 
+// mettre fin au combat 
+
+public void endFight(){
+    gameLoop.stop();
+
+    // pour montrer le gagnant du combat 
+    if (player.getHealth() <= 0) { 
+        fightView.showWinner("BOT"); 
+    } else if (bot.getHealth() <= 0) {
+        fightView.showWinner("PLAYER");
+        }
+}
 
     // le combat continu tant que les deux sont en vie
 
@@ -85,8 +102,8 @@ public void update(){
 }
 
 // quand un joueur est mort 
-public boolean fightIsOver(){
-    return true; 
+public boolean fightIsOver() {
+        return player.getHealth() <= 0 || bot.getHealth() <= 0;
 }
 
 // voulez-vous rejouer ?
