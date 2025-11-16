@@ -109,7 +109,6 @@ public void attackBasedOnDistance() {
 }
 
 
-
 // quelle action attaquer ou se deplacer 
 
 public void decideaction(){
@@ -217,5 +216,7 @@ public void update(){
         default -> {}
     }
 }
+
+
 
 }
