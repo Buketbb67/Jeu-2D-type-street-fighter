@@ -76,14 +76,14 @@ public class Fightview {
 
         gc.setFill(Color.WHITE); // texte en blanc 
         gc.setFont(Font.font(18)); 
-        gc.fillText("Player HP: " + player.getHealth(), 50, 60); // le texte 
+        gc.fillText("PLAYER" + player.getHealth(), 50, 60); // le texte 
 
         // Dessiner la barre de vie du bot (en haut à droite)
         gc.setFill(Color.BLUE);
         gc.fillRect(800 - 50 - bot.getHealth() * 2, 20, bot.getHealth() * 2, 20);
 
         gc.setFill(Color.WHITE);
-        gc.fillText("Bot HP: " + bot.getHealth(), 800 - 150, 60);
+        gc.fillText("BOT" + bot.getHealth(), 800 - 150, 60);
     }
 
 // montrer compte à rebours (cf handlecountdown dans le fight)
