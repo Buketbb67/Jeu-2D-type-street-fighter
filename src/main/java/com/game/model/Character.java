@@ -231,6 +231,7 @@ public abstract class Character {
     }
 
     // hitbox est une zone active seulement quand le perso attaque
+
     public Rectangle2D getHitbox(){
         if (!isAttacking() || !attackIsActive()) return null; 
     
@@ -239,7 +240,7 @@ public abstract class Character {
     if(facingRight){ // si le perso regarde à droit 
         hitboxhorizontal = positionX + attackOffsetX; 
     } else { // si le perso regarde à gauche 
-        hitboxhorizontal = positionX - attackOffsetY - attackWidth; 
+        hitboxhorizontal = positionX - attackOffsetX - attackWidth; 
     }
 
     // calcul de la position verticale hitbox 
