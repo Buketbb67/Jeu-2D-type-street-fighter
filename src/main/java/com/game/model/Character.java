@@ -71,12 +71,14 @@ public abstract class Character {
         moveleft = true;
         velocityX = -movespeed;
         state = State.MOVE;
+        facingRight = false; 
     }
 
     public void moveright() {
         moveright = true;
         velocityX = movespeed;
         state = State.MOVE;
+        facingRight = true; 
     }
 
     public void jump() {
