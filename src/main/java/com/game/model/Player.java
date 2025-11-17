@@ -1,5 +1,3 @@
-package com.game.model;
-
 import java.util.HashSet;
 import java.util.Set;
 
@@ -75,3 +73,4 @@ public class Player extends Character {
     }
 }
 }
+
