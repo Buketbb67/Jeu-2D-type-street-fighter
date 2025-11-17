@@ -2,4 +2,5 @@
 *.sh
 .vscode/settings.json
 .vscode/launch.json
+GameTest.java
 /pom.xml
