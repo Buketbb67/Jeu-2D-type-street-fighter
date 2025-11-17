@@ -1,6 +1,10 @@
 package com.game.model;
 
+import com.game.menu.Menu;
+
 import javafx.animation.AnimationTimer;
+import javafx.scene.Scene;
+import javafx.scene.layout.StackPane;
 
 public class Fight {
     
@@ -10,7 +14,10 @@ public class Fight {
 
     protected Attack attack; 
 
-    protected Menu menu; 
+    protected Stage stage;
+    protected StackPane root;
+    protected Scene mainScene;
+
 
     protected boolean startedFight = false; 
     protected final long COUNTDOWN_DURATION = 3000; // 3 sec de compte à rebours
@@ -19,10 +26,14 @@ public class Fight {
 
 // constructeur 
 
-    public Fight(Player player, Bot bot, Fightview fightView){
+    public Fight(Player player, Bot bot, Fightview fightView, Stage stage, StackPane root, Scene mainScene){
         this.player = player;
         this.bot = bot; 
         this.fightView = fightView; 
+
+        this.stage = stage;
+        this.root = root;
+        this.mainScene = mainScene;
     }
 
 // compte à rebours pour lancer combat 
@@ -140,7 +151,8 @@ public void replay() {
 
 // retourner au menu 
 public void goBackMenu(){
-    menu.showMenu();
+    Menu.showMenu(stage, root, mainScene);
+    stage.setScene(mainScene); // remplacer l'écran actuel par le menu 
 }
 
 // quitter le jeu 
