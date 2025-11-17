@@ -7,6 +7,7 @@ public class Attack {
    private boolean heightpunch;
    private boolean speedpunch;
    private boolean speedkick;
+   private String currentType = "";
 
    protected float punchDamage = 10.0f;
    protected float kickDamage = 15.0f;
@@ -30,6 +31,7 @@ public class Attack {
    public boolean goKick() {
        resetattack();
        this.kick = true;
+       currentType = "kick";
        startTimer();
        return true;
    }
@@ -37,6 +39,7 @@ public class Attack {
    public boolean goPunch() {
        resetattack();
        this.punch = true;
+       currentType = "punch";
        startTimer();
        return punch;
    }  
@@ -44,6 +47,7 @@ public class Attack {
    public boolean goHeightKick() {
       resetattack();
        this.heightkick = true;
+       currentType = "heightkick";
        startTimer();
        return heightkick;
    }  
@@ -51,6 +55,7 @@ public class Attack {
    public boolean goHeightPunch() {
       resetattack();
        this.heightpunch= true;
+       currentType = "heightpunch";
        startTimer();
        return heightpunch;
    }
@@ -58,6 +63,7 @@ public class Attack {
    public boolean goSpeedKick() {
        resetattack();
        this.speedkick = true;
+       currentType = "speedkick";
        startTimer();
        return speedkick;
    }
@@ -65,9 +71,14 @@ public class Attack {
    public boolean goSpeedPunch() {
        resetattack();
        this.speedpunch = true;
+       currentType = "speedpunch";
        startTimer();
        return speedpunch;
    }
+   public String getType() {
+        return currentType;
+}   
+
 
    private void startTimer() { //demarre le minuteur quand l'attaque commence
        this.attackStartTime = System.currentTimeMillis();
@@ -118,6 +129,7 @@ public class Attack {
          this.heightpunch = false;
          this.speedkick = false;
          this.speedpunch = false;
+         currentType = "";
    }
 
 }

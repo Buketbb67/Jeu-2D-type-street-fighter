@@ -15,8 +15,17 @@ public abstract class Character {
     protected float velocityX;
     protected float velocityY = 0;
 
-    protected float gravity = -0.5f;       // vers le bas
-    protected float jumpStrength = 18f;    // vers le haut
+    protected float gravity = -0.15f;       // vers le bas
+    protected float jumpStrength = 8f;    // vers le haut
+    protected boolean jumpHeld = false;
+    protected final float JUMP_FORCE = 5.0f;
+    protected final float GRAVITY_FORCE = -0.20f;
+    protected final float MAX_JUMP_HEIGHT = 60f;
+
+
+    protected long jumpStartTime = 0;
+    protected final long MAX_HOLD_TIME = 120; // maintien max en ms
+
 
     protected boolean onground = true;
     protected boolean isjumping = false;
@@ -68,16 +77,30 @@ public abstract class Character {
     }
 
     public void applyGravity() {
-        if (!onground) {
-            velocityY += gravity; // tire vers le bas
+
+    if (!onground) {
+
+        long held = System.currentTimeMillis() - jumpStartTime;
+
+        if (jumpHeld && held < MAX_HOLD_TIME && positionY < MAX_JUMP_HEIGHT) {
+            velocityY = JUMP_FORCE * 0.55f;
+        } else {
+            velocityY += GRAVITY_FORCE; // chute
         }
     }
+}
+
 
     public void updatePosition() {
-        positionX += velocityX;
+
         positionY += velocityY;
 
-        // collision avec le sol
+        // limite haute 
+        if (positionY > MAX_JUMP_HEIGHT) {
+            positionY = MAX_JUMP_HEIGHT;
+        }
+
+        // toucher le sol
         if (positionY <= GROUND_LEVEL) {
             positionY = GROUND_LEVEL;
             onground = true;
@@ -88,10 +111,14 @@ public abstract class Character {
                 state = State.IDLE;
             }
         }
+
+        
+        positionX += velocityX;
     }
 
+
     public void startAttack(String attackType) {
-        if (isattacking) return;
+        if (isattacking && state != State.JUMP) return;
 
         isattacking = true;
         state = State.ATTACK;
@@ -179,4 +206,9 @@ public abstract class Character {
     public float getWidth() {
         return width;
     }
+
+    public Attack getAttack() {
+        return attack;
+    }
+
 }
