@@ -3,6 +3,7 @@ package com.game.model;
 import com.game.menu.Menu;
 
 import javafx.animation.AnimationTimer;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.Scene;
 import javafx.scene.layout.StackPane;
 
@@ -23,6 +24,10 @@ public class Fight {
     protected final long COUNTDOWN_DURATION = 3000; // 3 sec de compte à rebours
     protected long countdownStart;
     protected AnimationTimer gameLoop; 
+
+    // pour dire qu'une attack a déjà touché 
+    protected boolean playerAttackApplied = false; 
+    protected boolean botAttackApplied = false ; 
 
 // constructeur 
 
@@ -92,21 +97,44 @@ public void update() {
     player.update();
     bot.update();
 
-    // vérifier collision pendant attaque du player
-    if (player.isAttacking() && player.attackIsActive()) {
-        if (player.collision(bot)) {
-            bot.damage((int) player.attack.getDamage());
-            System.out.println("BOT prend un coup ! Il reste : " + bot.getHealth());
+    // verifier les collisions pour attack du joueur 
+    Rectangle2D pHit = player.getHitbox();
+    Rectangle2D pHurt = bot.getHurtbox(); 
+
+    // vérifier les collisions pour attack du bot 
+    Rectangle2D bHit = bot.getHitbox();
+    Rectangle2D pHurt = player.getHurtbox();
+
+    // si le player frappe le bot 
+    if (playerHitbox != null && botHurtbox != null) {
+        if (playerHitbox.intersects(botHurtbox)) {
+
+            // empêcher de toucher plusieurs fois pendant la même attaque
+            if (!player.hasAlreadyHit) {
+                bot.damage((int) player.attack.getDamage());
+                player.hasAlreadyHit = true;
+
+                System.out.println("BOT prend un coup ! Il reste : " + bot.getHealth());
+            }
         }
     }
 
-    // vérifier collision pendant attaque du bot
-    if (bot.isAttacking() && bot.attackIsActive()) {
-        if (bot.collision(player)) {
-            player.damage((int) bot.attack.getDamage());
-            System.out.println("PLAYER prend un coup ! Il reste : " + player.getHealth());
+    // si le bot frappe le joueur 
+    if (botHitbox != null && playerHurtbox != null) {
+        if (botHitbox.intersects(playerHurtbox)) {
+
+            if (!bot.hasAlreadyHit) {
+                player.damage((int) bot.attack.getDamage());
+                bot.hasAlreadyHit = true;
+
+                System.out.println("PLAYER prend un coup ! Il reste : " + player.getHealth());
+            }
         }
     }
+
+    // reset après attaque 
+    if (!player.attackIsActive()) player.hasAlreadyHit = false;
+    if (!bot.attackIsActive()) bot.hasAlreadyHit = false;
 
     // affichage des pv dans la console
     player.displayHealth();
@@ -115,6 +143,8 @@ public void update() {
     // mise à jour de la vue
     fightView.render();
 }
+
+
 
 // mettre fin au combat stop la game loop 
 
