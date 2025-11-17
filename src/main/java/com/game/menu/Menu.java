@@ -1,6 +1,17 @@
 package com.game.menu;
 
 import com.game.main.Main;
+import com.game.model.Player;
+import com.game.model.Bot;
+import com.game.model.Name;
+import com.game.view.PlayerView;
+import com.game.model.Fightview;
+import com.game.model.Fight;
+
+import javafx.animation.AnimationTimer;
+import javafx.scene.canvas.Canvas;
+import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.layout.HBox;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -72,7 +83,131 @@ public class Menu {
         root.getChildren().add(menuBox);
 
         // Actions
-        soloBtn.setOnAction(ev -> System.out.println("Solo sélectionné"));
+        soloBtn.setOnAction(ev -> {
+            // Construire l'écran de sélection de personnage
+            StackPane selectRoot = new StackPane();
+            Scene selectScene = new Scene(selectRoot, mainScene.getWidth(), mainScene.getHeight());
+
+            Image bg = Main.loadImage("/image/Background.png");
+            if (bg != null) {
+                ImageView bgIv = new ImageView(bg);
+                bgIv.setPreserveRatio(true);
+                bgIv.setFitWidth(1900);
+                bgIv.setFitHeight(1080);
+                bgIv.setMouseTransparent(true);
+                selectRoot.getChildren().add(bgIv);
+            }
+
+            // Aperçu central avec flèches
+            final int previewW = 700;
+            final int previewH = 700;
+            Canvas preview = new Canvas(previewW, previewH);
+            GraphicsContext gc = preview.getGraphicsContext2D();
+
+            Name[] names = Name.values();
+            final int[] currentIndex = new int[] { 0 };
+
+            Player[] playerHolder = new Player[] { new Player(names[currentIndex[0]], 100, 0, 0) };
+            PlayerView[] pvHolder = new PlayerView[] { new PlayerView(playerHolder[0]) };
+
+            HBox centerHBox = new HBox(10);
+            centerHBox.setAlignment(Pos.CENTER);
+
+            Button leftBtn = new Button("<");
+            leftBtn.setStyle("-fx-font-size: 48px; -fx-background-color: rgba(255,255,255,0.1); -fx-text-fill: white;");
+            leftBtn.setMinSize(100, 50);
+
+            Button rightBtn = new Button(">");
+            rightBtn.setStyle("-fx-font-size: 48px; -fx-background-color: rgba(255,255,255,0.1); -fx-text-fill: white;");
+            rightBtn.setMinSize(100, 50);
+
+            centerHBox.getChildren().addAll(leftBtn, preview, rightBtn);
+
+            Label nameLabel = new Label(names[currentIndex[0]].toString());
+            nameLabel.setStyle("-fx-font-size: 32px; -fx-text-fill: black; -fx-font-weight: bold;");
+
+            VBox centerVBox = new VBox(-100, nameLabel, centerHBox);
+            centerVBox.setAlignment(Pos.CENTER);
+            selectRoot.getChildren().add(centerVBox);
+
+            // Play / Back (empilés verticalement pour la scène Solo)
+            VBox btnBox = new VBox(20);
+            btnBox.setAlignment(Pos.BOTTOM_CENTER);
+            btnBox.setTranslateY(-40);
+
+            Button playBtn = new Button();
+            Image playImg = Main.loadImage("/image/Start_Btn.png");
+            if (playImg != null) {
+                ImageView playIv = new ImageView(playImg);
+                playIv.setPreserveRatio(true);
+                playIv.setFitWidth(200);
+                playBtn.setGraphic(playIv);
+                playBtn.setStyle("-fx-background-color: transparent;");
+            } else playBtn.setText("Play");
+
+            Button backBtn = new Button();
+            Image backImg = Main.loadImage("/image/Back_Btn.png");
+            if (backImg != null) {
+                ImageView backIv = new ImageView(backImg);
+                backIv.setPreserveRatio(true);
+                backIv.setFitWidth(150);
+                backBtn.setGraphic(backIv);
+                backBtn.setStyle("-fx-background-color: transparent;");
+            } else backBtn.setText("Back");
+
+            btnBox.getChildren().addAll(playBtn, backBtn);
+            selectRoot.getChildren().add(btnBox);
+
+            // Preview loop
+            AnimationTimer previewLoop = new AnimationTimer() {
+                @Override
+                public void handle(long now) {
+                    pvHolder[0].update(now);
+                    gc.clearRect(0, 0, preview.getWidth(), preview.getHeight());
+                    double groundY = previewH * 0.78;
+                    double scale = 5.0; // grosseur dans la sélection
+                    double centerX = previewW / 2.0;
+                    pvHolder[0].renderAt(gc, groundY, centerX, scale);
+                }
+            };
+            previewLoop.start();
+
+            backBtn.setOnAction(backEv -> {
+                previewLoop.stop();
+                stage.setScene(mainScene);
+            });
+
+            // navigation
+            leftBtn.setOnAction(e2 -> {
+                currentIndex[0] = (currentIndex[0] - 1 + names.length) % names.length;
+                playerHolder[0] = new Player(names[currentIndex[0]], 100, 0, 0);
+                pvHolder[0] = new PlayerView(playerHolder[0]);
+                nameLabel.setText(names[currentIndex[0]].toString());
+            });
+
+            rightBtn.setOnAction(e2 -> {
+                currentIndex[0] = (currentIndex[0] + 1) % names.length;
+                playerHolder[0] = new Player(names[currentIndex[0]], 100, 0, 0);
+                pvHolder[0] = new PlayerView(playerHolder[0]);
+                nameLabel.setText(names[currentIndex[0]].toString());
+            });
+
+            playBtn.setOnAction(playEv -> {
+                previewLoop.stop();
+                Player selected = playerHolder[0];
+                Bot bot = new Bot(Name.Buket, 100, 600, 0, selected);
+                Fightview fightView = new Fightview(selected, bot);
+                Fight fight = new Fight(selected, bot, fightView);
+                fight.startfight();
+
+                StackPane fightRoot = new StackPane();
+                fightRoot.getChildren().add(fightView.getCanvas());
+                Scene fightScene = new Scene(fightRoot, mainScene.getWidth(), mainScene.getHeight());
+                stage.setScene(fightScene);
+            });
+
+            stage.setScene(selectScene);
+        });
         twoPlayersBtn.setOnAction(ev -> System.out.println("2players sélectionné"));
 
         rulesBtn.setOnAction(ev -> {
