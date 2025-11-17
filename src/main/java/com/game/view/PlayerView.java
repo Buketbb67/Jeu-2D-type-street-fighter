@@ -91,4 +91,42 @@ public class PlayerView {
                 currentAnim.frameHeight * scale
         );
     }
+
+    /**
+     * Render the current animation centered on centerX with a custom scale.
+     * Useful for selection preview where we want the character bigger and centered.
+     */
+    public void renderAt(GraphicsContext gc, double groundY, double centerX, double customScale) {
+
+        int sx = currentAnim.getSX(frame);
+        int sy = currentAnim.getSY(frame);
+
+        double drawWidth = currentAnim.frameWidth * customScale;
+        double drawHeight = currentAnim.frameHeight * customScale;
+
+        double drawX = centerX - drawWidth / 2.0;
+        double drawY = groundY - drawHeight - player.getY() * customScale;
+
+        // Désactiver le lissage pour préserver un rendu pixel-art net
+        try { gc.setImageSmoothing(false); } catch (Exception ignored) {}
+
+        gc.drawImage(
+                currentAnim.sheet,
+                sx, sy,
+                currentAnim.frameWidth, currentAnim.frameHeight,
+                drawX, drawY,
+                drawWidth,
+                drawHeight
+        );
+
+        try { gc.setImageSmoothing(true); } catch (Exception ignored) {}
+    }
+
+    /**
+     * Compatibilité : render sans groundY utilise la hauteur du canvas comme groundY.
+     */
+    public void render(GraphicsContext gc) {
+        double groundY = gc.getCanvas() != null ? gc.getCanvas().getHeight() : 600;
+        render(gc, groundY);
+    }
 }
