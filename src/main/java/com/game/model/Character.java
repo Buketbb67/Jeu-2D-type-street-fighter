@@ -1,5 +1,7 @@
 package com.game.model;
 
+import javafx.geometry.Rectangle2D;
+
 public abstract class Character {
 
     protected Name name;
@@ -36,6 +38,16 @@ public abstract class Character {
     protected State state = State.IDLE;
 
     protected final float GROUND_LEVEL = 0; // le sol
+
+    protected boolean facingRight = true; // le perso regarde à droite 
+    
+    // taille hitbox d'attaque 
+    protected float attackWidth = 50f; 
+    protected float attackHeight = 40f; 
+
+    // l'endroit d'apparition de la hitbox de l'attaque par rapport 
+    protected float attackOffsetX = 30f;
+    protected float attackOffsetY = 20f; 
 
     public Character(Name name, int health, int x, int y) {
         this.name = name;
@@ -211,4 +223,27 @@ public abstract class Character {
         return attack;
     }
 
+    // hurtbox est l'endroit auquel est touché le personnage 
+    public Rectangle2D getHurtbox(){
+        return new Rectangle2D(positionX, positionY, width, height);
+    }
+
+    // hitbox est une zone active seulement quand le perso attaque
+    public Rectangle2D getHitbox(){
+        if (!isAttacking() || !attackIsActive()) return null; 
+    
+    float hitboxhorizontal; // pour calculer la position horizontale de la hitbox = angle sup gauche hitbox 
+
+    if(facingRight){ // si le perso regarde à droit 
+        hitboxhorizontal = positionX + attackOffsetX; 
+    } else { // si le perso regarde à gauche 
+        hitboxhorizontal = positionX - attackOffsetY - attackWidth; 
+    }
+
+    // calcul de la position verticale hitbox 
+    float hitboxvertical = positionY + attackOffsetY; 
+
+    return new Rectangle2D(hitboxhorizontal, hitboxvertical, attackWidth, attackHeight);
+
+    }
 }

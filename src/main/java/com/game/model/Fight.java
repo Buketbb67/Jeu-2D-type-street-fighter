@@ -10,6 +10,8 @@ public class Fight {
 
     protected Attack attack; 
 
+    protected Menu menu; 
+
     protected boolean startedFight = false; 
     protected final long COUNTDOWN_DURATION = 3000; // 3 sec de compte à rebours
     protected long countdownStart;
@@ -138,7 +140,7 @@ public void replay() {
 
 // retourner au menu 
 public void goBackMenu(){
-    fightView.showMenu();
+    menu.showMenu();
 }
 
 // quitter le jeu 

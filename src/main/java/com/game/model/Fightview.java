@@ -3,6 +3,8 @@ package com.game.model;
 import com.game.model.Bot;
 import com.game.model.Player;
 
+import com.game.view.PlayerView;
+
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
@@ -13,10 +15,10 @@ public class Fightview {
 
     protected Image background; 
 
-    protected Playerview playerview; 
+    protected PlayerView playerView; 
     protected Botview botview;
 
-    protected Player player, 
+    protected Player player;
     protected Bot bot; 
 
     protected Canvas canvas;
@@ -32,7 +34,7 @@ public class Fightview {
         this.player = player;
         this.bot = bot; 
         
-        this.playerview = new Playerview(player);
+        this.playerView = new PlayerView(player);
         this.botview = new Botview(bot); 
 
         this.background = new Image("/image/Fightplace.png");
@@ -45,7 +47,7 @@ public class Fightview {
     public void render() {
         gc.clearRect(0, 0, canvas.getWidth(), canvas.getHeight()); // efface l'image précédente
         gc.drawImage(background, 0, 0, canvas.getWidth(), canvas.getHeight()); // dessiner le decor 
-        playerview.render(gc); // dessiner joueur 
+        PlayerView.render(gc); // dessiner joueur 
         botview.render(gc); // dessiner bot 
 
         drawHealthBar(); // dessiner barre de vie 
