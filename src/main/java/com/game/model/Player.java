@@ -68,48 +68,53 @@ public class Player extends Character {
             moving = true;
         }
 
-        if (!moving) {
-            stopMoving();
-        }
+        if (!moving) stopMoving();
 
         boolean jumpKey =
                 keysPressed.contains(KeyCode.UP) ||
                 keysPressed.contains(KeyCode.Z) ||
                 keysPressed.contains(KeyCode.SPACE);
 
+        boolean attackA = keysPressed.contains(KeyCode.A);
+        boolean attackE = keysPressed.contains(KeyCode.E);
+        boolean attack = attackA || attackE;
+
+        // jump
         if (jumpKey && onground) {
             jump();
         }
 
-        boolean LR = keysPressed.contains(KeyCode.LEFT) || keysPressed.contains(KeyCode.Q) || keysPressed.contains(KeyCode.RIGHT) || keysPressed.contains(KeyCode.D);
-
-                  
-        if (jumpKey && (keysPressed.contains(KeyCode.A) || keysPressed.contains(KeyCode.E))) {
-            if (keysPressed.contains(KeyCode.A)) startAttack("heightpunch");
+        // priorité attaques en l'air 
+        if (!onground && attack) {
+            if (attackA) startAttack("heightpunch");
             else startAttack("heightkick");
         }
 
-        else if (LR && (keysPressed.contains(KeyCode.A) || keysPressed.contains(KeyCode.E))) {
-            if (keysPressed.contains(KeyCode.A)) startAttack("speedpunch");
+        //attaques rapides pendant déplacement
+        else if (moving && attack) {
+            if (attackA) startAttack("speedpunch");
             else startAttack("speedkick");
         }
 
-        else if (keysPressed.contains(KeyCode.A)) {
+        // attaques normales au sol 
+        else if (attackA) {
             startAttack("punch");
         }
 
-        else if (keysPressed.contains(KeyCode.E)) {
+        else if (attackE) {
             startAttack("kick");
         }
 
-        super.update(); 
- 
-      }
-      public String getSpritePath() {
+        super.update();
+    }
+
+    public String getSpritePath() {
         return spritePath;
     } 
 
     public AnimationManager getAnimations() {
         return animations;
     }
+   
+
 }

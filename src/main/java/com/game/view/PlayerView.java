@@ -72,7 +72,8 @@ public class PlayerView {
             switch (player.getAttack().getType()) {
                 case "punch" -> setAnim(animations.punch);
                 case "kick" -> setAnim(animations.kick);
-                
+                case "heightpunch" -> setAnim(animations.heightPunch);
+                case "heightkick" -> setAnim(animations.heightKick);
             }
             return;
         }
