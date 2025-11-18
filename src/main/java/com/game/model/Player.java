@@ -9,69 +9,107 @@ import javafx.scene.input.KeyEvent;
 public class Player extends Character {
 
     private final Set<KeyCode> keysPressed = new HashSet<>();
-
+    private final String spritePath;
+    private AnimationManager animations;
+    
     public Player(Name name, int health, int x, int y) {
+        this(name, health, x, y, "/default");
+    }
+
+
+    public Player(Name name, int health, int x, int y, String spritePath) {
         super(name, health, x, y);
         this.movespeed = 5.0f;
+        this.spritePath = spritePath;
+        this.animations = new AnimationManager(spritePath);
     }
 
-    public void handleOnClick(KeyEvent event) {
-        keysPressed.add(event.getCode());
+   public void handleOnClick(KeyEvent e) {
+
+        KeyCode code = e.getCode();
+
+        if (keysPressed.contains(code)) return;
+
+        keysPressed.add(code);
+
+        if (code == KeyCode.UP ||
+            code == KeyCode.Z ||
+            code == KeyCode.SPACE) {
+            jumpHeld = true;
+            jumpStartTime = System.currentTimeMillis();
+        }
     }
 
-    public void onKeyReleased(KeyEvent event) {
-        keysPressed.remove(event.getCode());
-    }
+
+
+    public void onKeyReleased(KeyEvent e) {
+        KeyCode code = e.getCode();
+        keysPressed.remove(code);
+
+        if (code == KeyCode.UP ||
+            code == KeyCode.Z ||
+            code == KeyCode.SPACE) {
+            jumpHeld = false;
+        }
+}
+
 
     public void updatePlayer() {
-    boolean moving = false;
 
-  
-    if (keysPressed.contains(KeyCode.RIGHT) || keysPressed.contains(KeyCode.D)) {
-        moveright();
-        moving = true;
+        boolean moving = false;
+
+        if (keysPressed.contains(KeyCode.RIGHT) || keysPressed.contains(KeyCode.D)) {
+            moveright();
+            moving = true;
+        }
+
+        if (keysPressed.contains(KeyCode.LEFT) || keysPressed.contains(KeyCode.Q)) {
+            moveleft();
+            moving = true;
+        }
+
+        if (!moving) {
+            stopMoving();
+        }
+
+        boolean jumpKey =
+                keysPressed.contains(KeyCode.UP) ||
+                keysPressed.contains(KeyCode.Z) ||
+                keysPressed.contains(KeyCode.SPACE);
+
+        if (jumpKey && onground) {
+            jump();
+        }
+
+        boolean LR = keysPressed.contains(KeyCode.LEFT) || keysPressed.contains(KeyCode.Q) || keysPressed.contains(KeyCode.RIGHT) || keysPressed.contains(KeyCode.D);
+
+                  
+        if (jumpKey && (keysPressed.contains(KeyCode.A) || keysPressed.contains(KeyCode.E))) {
+            if (keysPressed.contains(KeyCode.A)) startAttack("heightpunch");
+            else startAttack("heightkick");
+        }
+
+        else if (LR && (keysPressed.contains(KeyCode.A) || keysPressed.contains(KeyCode.E))) {
+            if (keysPressed.contains(KeyCode.A)) startAttack("speedpunch");
+            else startAttack("speedkick");
+        }
+
+        else if (keysPressed.contains(KeyCode.A)) {
+            startAttack("punch");
+        }
+
+        else if (keysPressed.contains(KeyCode.E)) {
+            startAttack("kick");
+        }
+
+        super.update(); 
+ 
+      }
+      public String getSpritePath() {
+        return spritePath;
+    } 
+
+    public AnimationManager getAnimations() {
+        return animations;
     }
-    if (keysPressed.contains(KeyCode.LEFT) || keysPressed.contains(KeyCode.Q)) {
-        moveleft();
-        moving = true;
-    }
-    if (!moving) stopMoving();
-
-  
-    boolean jumpKey = keysPressed.contains(KeyCode.UP)
-                   || keysPressed.contains(KeyCode.Z)
-                   || keysPressed.contains(KeyCode.SPACE);
-    if (jumpKey) jump();
-
-    boolean leftOrRight = keysPressed.contains(KeyCode.LEFT) || keysPressed.contains(KeyCode.Q)
-                       || keysPressed.contains(KeyCode.RIGHT) || keysPressed.contains(KeyCode.D);
-
-    if ((keysPressed.contains(KeyCode.A) || keysPressed.contains(KeyCode.E)) && jumpKey) {
-        if (keysPressed.contains(KeyCode.A))
-            startAttack("heightpunch");
-        else
-            startAttack("heightkick");
-        return;
-    }
-
-  
-    if ((keysPressed.contains(KeyCode.A) || keysPressed.contains(KeyCode.E)) && leftOrRight) {
-        if (keysPressed.contains(KeyCode.A))
-            startAttack("speedpunch");
-        else
-            startAttack("speedkick");
-        return;
-    }
-
-   
-    if (keysPressed.contains(KeyCode.A)) {
-        startAttack("punch");
-        return;
-    }
-
-    if (keysPressed.contains(KeyCode.E)) {
-        startAttack("kick");
-        return;
-    }
-}
 }

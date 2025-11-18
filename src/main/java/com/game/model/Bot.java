@@ -27,7 +27,7 @@ private boolean reactToPlayer() {
     float distance = distanceToPlayer();
 
     // si le joueur attaque
-    if (player.isattacking()) {
+    if (player.isAttacking()) {
         if (distance < 50) {        // quand trop proche alors bot va reculer
             moveleft();
             state = State.MOVE;
@@ -39,7 +39,7 @@ private boolean reactToPlayer() {
     }
 
     // Si le joueur saute on attaque si le bot est proche
-    if (player.isjumping() && distance < 100) {
+    if (player.getisjumping() && distance < 100) {
         attack.goHeightKick();
         state = State.ATTACK;
         return true;

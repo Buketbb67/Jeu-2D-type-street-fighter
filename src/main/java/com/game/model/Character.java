@@ -26,7 +26,7 @@ public abstract class Character {
     protected long jumpStartTime = 0;
     protected final long MAX_HOLD_TIME = 120; // maintien max en ms
 
-
+    protected boolean isMoving = false;
     protected boolean onground = true;
     protected boolean isjumping = false;
     protected boolean isattacking = false;
@@ -209,6 +209,13 @@ public abstract class Character {
 
     public Attack getAttack() {
         return attack;
+    }
+
+    public boolean isMoving() {
+        return moveright || moveleft;
+    }
+    public boolean getmoveleft() {
+        return moveleft;
     }
 
 }

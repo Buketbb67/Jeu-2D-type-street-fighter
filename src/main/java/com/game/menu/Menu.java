@@ -1,6 +1,7 @@
 package com.game.menu;
 
 import com.game.main.Main;
+
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -15,6 +16,7 @@ import javafx.stage.Stage;
  * Classe responsable de la construction et de la gestion du menu principal.
  */
 public class Menu {
+    
 
     /**
      * Construit et affiche le menu (ajoute les nodes nécessaires dans le root).
