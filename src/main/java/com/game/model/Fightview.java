@@ -1,6 +1,10 @@
 package com.game.model;
 
+import com.game.model.Bot;
+import com.game.model.Player;
 import com.game.view.PlayerView;
+import.com.game.view.BotView; 
+
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
@@ -13,13 +17,11 @@ public class Fightview {
     // --- RESSOURCES ---
     private Image background;
 
-    // --- VUES DES PERSONNAGES ---
-    private PlayerView playerView;
-    private Botview botView;
+    protected PlayerView playerView; 
+    protected BotView botView;
 
-    // --- MODELES ---
-    private Player player;
-    private Bot bot;
+    protected Player player; 
+    protected Bot bot; 
 
     // --- CANVAS ---
     private Canvas canvas;
