@@ -130,7 +130,7 @@ public class Menu {
             centerVBox.setAlignment(Pos.CENTER);
             selectRoot.getChildren().add(centerVBox);
 
-            // Play / Back (empilés verticalement pour la scène Solo)
+            // Play / Back
             VBox btnBox = new VBox(20);
             btnBox.setAlignment(Pos.BOTTOM_CENTER);
             btnBox.setTranslateY(-40);
@@ -351,70 +351,13 @@ public class Menu {
             };
             previewLoop.start();
 
+            playBtn.setOnAction(playEv -> {
+                previewLoop.stop();
+            });
+
             backBtn.setOnAction(backEv -> {
                 previewLoop.stop();
                 stage.setScene(mainScene);
-            });
-
-            playBtn.setOnAction(playEv -> {
-                // Lancer une scène PvP simple sans Bot : afficher les deux personnages sélectionnés
-                previewLoop.stop();
-
-                StackPane pvpRoot = new StackPane();
-                Scene pvpScene = new Scene(pvpRoot, mainScene.getWidth(), mainScene.getHeight());
-
-                Canvas fightCanvas = new Canvas(800, 600);
-                GraphicsContext fgc = fightCanvas.getGraphicsContext2D();
-                pvpRoot.getChildren().add(fightCanvas);
-
-                // place players left and right
-                Player p1 = player1Holder[0];
-                Player p2 = player2Holder[0];
-                PlayerView pv1 = new PlayerView(p1);
-                PlayerView pv2 = new PlayerView(p2);
-
-                // simple loop to animate both previews (no game logic / no AI)
-                AnimationTimer pvpLoop = new AnimationTimer() {
-                    @Override
-                    public void handle(long now) {
-                        pv1.update(now);
-                        pv2.update(now);
-                        fgc.clearRect(0, 0, fightCanvas.getWidth(), fightCanvas.getHeight());
-                        // background optional
-                        try {
-                            Image bg = Main.loadImage("/image/Fightplace.png");
-                            if (bg != null) fgc.drawImage(bg, 0, 0, fightCanvas.getWidth(), fightCanvas.getHeight());
-                        } catch (Exception ignored) {}
-
-                        double groundY = fightCanvas.getHeight() * 0.78;
-                        // render player 1 at x=200, player 2 at x=600
-                        pv1.renderAt(fgc, groundY, 200, 3.0);
-                        pv2.renderAt(fgc, groundY, 600, 3.0);
-                    }
-                };
-                pvpLoop.start();
-
-                // Back button to return to selection
-                Button pvpBack = new Button();
-                Image backImg2 = Main.loadImage("/image/Back_Btn.png");
-                if (backImg2 != null) {
-                    ImageView backIv2 = new ImageView(backImg2);
-                    backIv2.setPreserveRatio(true);
-                    backIv2.setFitWidth(150);
-                    pvpBack.setGraphic(backIv2);
-                    pvpBack.setStyle("-fx-background-color: transparent;");
-                } else pvpBack.setText("Back");
-
-                pvpBack.setTranslateY(250);
-                pvpBack.setOnAction(b -> {
-                    pvpLoop.stop();
-                    stage.setScene(selectScene);
-                    // restart preview loop for selection
-                    previewLoop.start();
-                });
-                pvpRoot.getChildren().add(pvpBack);
-
-                stage.setScene(pvpScene);
             });
 
             stage.setScene(selectScene);
