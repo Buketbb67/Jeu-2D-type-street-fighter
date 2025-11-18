@@ -12,6 +12,7 @@ public class Bot extends Character{
     protected long lastDecisionTime = 0;
     protected static final long DECISION_INTERVAL = 500; // une décision toutes les demi secondes 
 
+    public boolean hasAlreadyHit = false; // pour eviter de toucher plusieurs fois par attaque 
 // constructeur 
 
     public Bot(Name name, int health, int x, int y, Player player){
@@ -19,6 +20,7 @@ public class Bot extends Character{
         this.attack = new Attack();
         this.state = State.IDLE; 
         this.player = player; 
+        this.movespeed = 5.0f; 
     }
 
 // le bot réagit aux actions du player 

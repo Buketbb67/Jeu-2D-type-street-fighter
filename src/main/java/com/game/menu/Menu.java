@@ -1,6 +1,7 @@
 package com.game.menu;
 
 import com.game.main.Main;
+
 import com.game.model.Player;
 import com.game.model.Bot;
 import com.game.model.Name;
@@ -35,7 +36,9 @@ public class Menu {
      * @param mainScene la Scene principale (pour revenir depuis Rules)
      */
     public static void showMenu(Stage stage, StackPane root, Scene mainScene) {
+
         // Créer une nouvelle page (VBox) avec 3 boutons verticalement : Solo, 2players, Rules
+        
         VBox menuBox = new VBox(100);
         menuBox.setAlignment(Pos.CENTER);
 
@@ -433,4 +436,5 @@ public class Menu {
             stage.setScene(rulesScene);
         });
     }
+
 }
