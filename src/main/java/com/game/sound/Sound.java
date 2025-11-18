@@ -1,78 +1,93 @@
 package com.game.sound;
 
-import java.applet.AudioClip;
-
-import javafx.scene.media.AudioClip; 
+import javafx.scene.media.AudioClip;
 import javafx.scene.media.Media;
-import javafx.scene.media.MediaPlayer; 
+import javafx.scene.media.MediaPlayer;
 
 public class Sound {
-    
-    // musiques
+
+    // Musiques
     protected MediaPlayer musicMenu;
-    protected MediaPlayer musicFight; 
+    protected MediaPlayer musicFight;
 
-    // bruitages 
-    protected AudioClip fightSound; // "FIGHT"
-    protected AudioClip jumpSound; 
+    // Bruitages
+    protected AudioClip jumpSound;
     protected AudioClip kickSound;
-    protected AudioClip punchSound; 
-    protected AudioClip gameOver; 
-    protected AudioClip winSound; 
+    protected AudioClip punchSound;
+    protected AudioClip gameOver;
+    protected AudioClip winSound;
 
-    // musique en cours 
-    protected MediaPlayer soundPlaying; 
+    // Musique en cours
+    protected MediaPlayer soundPlaying;
 
-    // volumes 
+    // Volumes
     protected double musicVolume = 0.5;
-    protected double effectVolume = 1.0; 
+    protected double effectVolume = 1.0;
 
-    // on charge les sons ici 
-    public void loadSounds(){
-        
+    // Constructeur : charge tous les sons
+    public Sound() {
+        loadSounds();
+    }
+
+    // Chargement des sons
+    public void loadSounds() {
         musicMenu = new MediaPlayer(new Media(getClass().getResource("/sound/musicMenu.mp3").toString()));
         musicFight = new MediaPlayer(new Media(getClass().getResource("/sound/musicFight.mp3").toString()));
-        
+
         gameOver = new AudioClip(getClass().getResource("/sound/gameOver.mp3").toString());
         winSound = new AudioClip(getClass().getResource("/sound/winSound.mp3").toString());
-        fightSound = new AudioClip(getClass().getResource("/sound/fightSound.mp3").toString());
-        jumpSound = new AudioClip(getClass().getResource("/sound/jumpSound.mp3").toString());
-        kickSound = new AudioClip(getClass().getResource("/sound/kickSound.mp3").toString());
-        punchSound = new AudioClip(getClass().getResource("/sound/punchSound.mp3").toString());
-
+        jumpSound = new AudioClip(getClass().getResource("/sound/jumpSound.wav").toString());
+        kickSound = new AudioClip(getClass().getResource("/sound/kickSound.wav").toString());
+        punchSound = new AudioClip(getClass().getResource("/sound/punchSound.wav").toString());
     }
 
-    // méthode pour charger tous les sons
-    public Sound(){
-        loadSounds(); 
-    }
-
-    // methode pour arrêter une musique et lancer l'autre  
-    public void playMusic(MediaPlayer music){
-        // si le son existe, on le stop 
+    // Jouer une musique (arrête l'ancienne si besoin)
+    public void playMusic(MediaPlayer music) {
         if (soundPlaying != null) {
-        soundPlaying.stop();
+            soundPlaying.stop();
+        }
 
-        music.setVolume(musicVolume); // config du volume 
+        music.setVolume(musicVolume);
         music.setCycleCount(MediaPlayer.INDEFINITE); // boucle infinie
-        music.play(); 
+        music.play();
 
-    soundPlaying = music;
+        soundPlaying = music;
     }
 
-
-    }
-
-    // methode pour jouer musique menu 
-    public void playMenuMusic(){
+    // Jouer la musique du menu
+    public void playMenuMusic() {
         playMusic(musicMenu);
     }
 
-    // methode pour joueur musique de fight
-    public void playFightMusic(){
-        playMusic(musicFight); 
+    // Jouer la musique de fight
+    public void playFightMusic() {
+        playMusic(musicFight);
     }
 
-    
+    // Jouer un bruitage
+    public void playSoundEffect(AudioClip soundEffect) {
+        soundEffect.setVolume(effectVolume);
+        soundEffect.play();
+    }
 
+    // Méthodes pour chaque bruitage
+    public void playJumpEffect() {
+        playSoundEffect(jumpSound);
+    }
+
+    public void playKickEffect() {
+        playSoundEffect(kickSound);
+    }
+
+    public void playPunchEffect() {
+        playSoundEffect(punchSound);
+    }
+
+    public void playGameOverEffect() {
+        playSoundEffect(gameOver);
+    }
+
+    public void playWinEffect() {
+        playSoundEffect(winSound);
+    }
 }
