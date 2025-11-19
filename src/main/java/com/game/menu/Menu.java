@@ -1,24 +1,22 @@
 package com.game.menu;
 
 import com.game.main.Main;
-
-import com.game.model.Player;
 import com.game.model.Bot;
+import com.game.view.*;
 import com.game.model.Name;
+import com.game.model.Player;
 import com.game.view.PlayerView;
-import com.game.model.Fightview;
-import com.game.model.Fight;
 
 import javafx.animation.AnimationTimer;
-import javafx.scene.canvas.Canvas;
-import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.layout.HBox;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
+import javafx.scene.canvas.Canvas;
+import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
@@ -51,29 +49,20 @@ public class Menu {
         Image twoImg = Main.loadImage("/image/2players_Btn.png");
         Image rulesImg = Main.loadImage("/image/Rules_Btn.png");
 
-            ImageView soloIv = new ImageView(soloImg);
-            soloIv.setPreserveRatio(true);
-            soloIv.setFitWidth(400);
-            soloIv.setMouseTransparent(true);
-            soloIv.setPickOnBounds(false);
-            soloBtn.setGraphic(soloIv);
-            soloBtn.setPickOnBounds(false);
+        ImageView soloIv = new ImageView(soloImg);
+        soloIv.setPreserveRatio(true);
+        soloIv.setFitWidth(400);
+        soloBtn.setGraphic(soloIv);
 
-            ImageView twoIv = new ImageView(twoImg);
-            twoIv.setPreserveRatio(true);
-            twoIv.setFitWidth(400);
-            twoIv.setMouseTransparent(true);
-            twoIv.setPickOnBounds(false);
-            twoPlayersBtn.setGraphic(twoIv);
-            twoPlayersBtn.setPickOnBounds(false);
+        ImageView twoIv = new ImageView(twoImg);
+        twoIv.setPreserveRatio(true);
+        twoIv.setFitWidth(400);
+        twoPlayersBtn.setGraphic(twoIv);
 
-            ImageView rulesIv = new ImageView(rulesImg);
-            rulesIv.setPreserveRatio(true);
-            rulesIv.setFitWidth(400);
-            rulesIv.setMouseTransparent(true);
-            rulesIv.setPickOnBounds(false);
-            rulesBtn.setGraphic(rulesIv);
-            rulesBtn.setPickOnBounds(false);
+        ImageView rulesIv = new ImageView(rulesImg);
+        rulesIv.setPreserveRatio(true);
+        rulesIv.setFitWidth(400);
+        rulesBtn.setGraphic(rulesIv);
 
         String imgBtnStyle = "-fx-background-color: transparent;";
         soloBtn.setStyle(imgBtnStyle);
@@ -87,6 +76,8 @@ public class Menu {
 
         // Actions
         soloBtn.setOnAction(ev -> {
+            System.out.println("Solo button clicked!"); // DEBUG
+            
             // Construire l'écran de sélection de personnage
             StackPane selectRoot = new StackPane();
             Scene selectScene = new Scene(selectRoot, mainScene.getWidth(), mainScene.getHeight());
@@ -168,9 +159,7 @@ public class Menu {
                     pvHolder[0].update(now);
                     gc.clearRect(0, 0, preview.getWidth(), preview.getHeight());
                     double groundY = previewH * 0.78;
-                    double scale = 5.0; // grosseur dans la sélection
-                    double centerX = previewW / 2.0;
-                    pvHolder[0].renderAt(gc, groundY, centerX, scale);
+                    pvHolder[0].render(gc, groundY);
                 }
             };
             previewLoop.start();
@@ -200,7 +189,14 @@ public class Menu {
                 Player selected = playerHolder[0];
                 Bot bot = new Bot(Name.Buket, 100, 600, 0, selected);
                 Fightview fightView = new Fightview(selected, bot);
-                Fight fight = new Fight(selected, bot, fightView);
+                Fight fight = new Fight(
+                    selected,
+                    bot,
+                    fightView,
+                    stage,
+                    selectRoot,
+                    selectScene);
+                
                 fight.startfight();
 
                 StackPane fightRoot = new StackPane();
@@ -211,7 +207,10 @@ public class Menu {
 
             stage.setScene(selectScene);
         });
+        
         twoPlayersBtn.setOnAction(ev -> {
+            System.out.println("2 Players button clicked!"); // DEBUG
+            
             // Construire l'écran de sélection pour 2 joueurs (deux aperçus côte à côte)
             StackPane selectRoot = new StackPane();
             Scene selectScene = new Scene(selectRoot, mainScene.getWidth(), mainScene.getHeight());
@@ -238,7 +237,7 @@ public class Menu {
             final int[] idx2 = new int[] { 1 % names.length };
 
             Player[] player1Holder = new Player[] { new Player(names[idx1[0]], 100, 0, 0) };
-            Player[] player2Holder = new Player[] { new Player(names[idx2[0]], 100, 0, 0) };
+            Player[] player2Holder = new Player[] { new Player(names[idx2[0]], 100, 600, 0) };
 
             PlayerView[] pv1Holder = new PlayerView[] { new PlayerView(player1Holder[0]) };
             PlayerView[] pv2Holder = new PlayerView[] { new PlayerView(player2Holder[0]) };
@@ -325,13 +324,13 @@ public class Menu {
 
             left2.setOnAction(e -> {
                 idx2[0] = (idx2[0] - 1 + names.length) % names.length;
-                player2Holder[0] = new Player(names[idx2[0]], 100, 0, 0);
+                player2Holder[0] = new Player(names[idx2[0]], 100, 600, 0);
                 pv2Holder[0] = new PlayerView(player2Holder[0]);
                 name2.setText(names[idx2[0]].toString());
             });
             right2.setOnAction(e -> {
                 idx2[0] = (idx2[0] + 1) % names.length;
-                player2Holder[0] = new Player(names[idx2[0]], 100, 0, 0);
+                player2Holder[0] = new Player(names[idx2[0]], 100, 600, 0);
                 pv2Holder[0] = new PlayerView(player2Holder[0]);
                 name2.setText(names[idx2[0]].toString());
             });
@@ -347,9 +346,8 @@ public class Menu {
                     gc2.clearRect(0, 0, preview2.getWidth(), preview2.getHeight());
 
                     double groundY = previewH * 0.78;
-                    double scale = 4.0;
-                    pv1Holder[0].renderAt(gc1, groundY, previewW / 2.0, scale);
-                    pv2Holder[0].renderAt(gc2, groundY, previewW / 2.0, scale);
+                    pv1Holder[0].render(gc1, groundY);
+                    pv2Holder[0].render(gc2, groundY);
                 }
             };
             previewLoop.start();
@@ -367,6 +365,7 @@ public class Menu {
         });
 
         rulesBtn.setOnAction(ev -> {
+            System.out.println("Rules button clicked!"); // DEBUG
 
             // Construire la scène des règles
             VBox rulesBox = new VBox(20);
@@ -403,8 +402,6 @@ public class Menu {
                 ImageView backIv = new ImageView(backImg);
                 backIv.setPreserveRatio(true);
                 backIv.setFitWidth(150);
-                backIv.setMouseTransparent(true);
-                backBtn.setPickOnBounds(false);
                 backBtn.setGraphic(backIv);
                 backBtn.setStyle("-fx-background-color: transparent;");
             } else {
@@ -418,19 +415,17 @@ public class Menu {
             Scene rulesScene = new Scene(rulesRoot, mainScene.getWidth(), mainScene.getHeight());
 
             Image rulesBg = Main.loadImage("/image/Background.png");
-                ImageView rulesBgIv = new ImageView(rulesBg);
-                rulesBgIv.setPreserveRatio(true);
-                rulesBgIv.setFitWidth(1900);
-                rulesBgIv.setFitHeight(1080);
-                rulesBgIv.setMouseTransparent(true);
-                rulesRoot.getChildren().add(rulesBgIv);
+            ImageView rulesBgIv = new ImageView(rulesBg);
+            rulesBgIv.setPreserveRatio(true);
+            rulesBgIv.setFitWidth(1900);
+            rulesBgIv.setFitHeight(1080);
+            rulesBgIv.setMouseTransparent(true);
+            rulesRoot.getChildren().add(rulesBgIv);
 
             rulesRoot.getChildren().add(rulesBox);
 
             backBtn.setOnAction(backEv -> {
                 stage.setScene(mainScene);
-                if (root.getChildren().contains(menuBox)) {
-                }
             });
 
             stage.setScene(rulesScene);

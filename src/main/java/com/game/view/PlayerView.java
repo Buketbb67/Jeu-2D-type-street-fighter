@@ -17,58 +17,91 @@ public class PlayerView {
 
     private final double scale = 3.0;
 
+    private final long ATTACK_FRAME_TIME = 120_000_000;
+    private final long MOVE_STEP_INTERVAL = 260_000_000; // marche plus lente
+    private final long IDLE_FRAME_TIME = 300_000_000;
+    private final long JUMP_FRAME_TIME = 200_000_000;
+
+    private boolean moveStepReady = true;
+
     public PlayerView(Player player) {
         this.player = player;
-        this.animations = new AnimationManager();
+        this.animations = new AnimationManager(player.getSpritePath());
         this.currentAnim = animations.idle;
+    }
+
+    private void setAnim(Animation anim) {
+        if (currentAnim != anim && anim != null) {
+            currentAnim = anim;
+            frame = 0;
+            last = 0;
+            moveStepReady = true;
+        }
+    }
+
+    private long getAnimDuration(Animation anim) {
+        if (anim == animations.punch || anim == animations.heightPunch ||  anim == animations.heightKick)
+           
+            return ATTACK_FRAME_TIME;
+
+        if (anim == animations.move)
+            return MOVE_STEP_INTERVAL;
+
+        if (anim == animations.jump)
+            return JUMP_FRAME_TIME;
+
+        return IDLE_FRAME_TIME;
     }
 
     private void chooseAnimation() {
 
-        boolean jumping = player.getisjumping();
-
-        if (jumping && player.isAttacking()) {
-
-            String type = player.getAttack().getType();
-
-            if (type.equals("heightpunch")) {
-                currentAnim = animations.heightPunch;
-                return;
+        if (player.getisjumping() && player.isAttacking()) {
+            switch (player.getAttack().getType()) {
+                case "heightpunch" -> setAnim(animations.heightPunch);
+                case "heightkick" -> setAnim(animations.heightKick);
             }
-
-            if (type.equals("heightkick")) {
-                currentAnim = animations.heightKick;
-                return;
-            }
+            return;
         }
 
-        if (jumping) {
-            currentAnim = animations.jump;
+        if (player.getisjumping()) {
+            setAnim(animations.jump);
             return;
         }
 
         if (player.isAttacking()) {
-
-            String type = player.getAttack().getType();
-
-            if (type.equals("punch")) currentAnim = animations.punch;
-            else if (type.equals("kick")) currentAnim = animations.kick;
-            else if (type.equals("speedpunch")) currentAnim = animations.speedPunch;
-            else if (type.equals("speedkick")) currentAnim = animations.speedKick;
-            else if (type.equals("heightpunch")) currentAnim = animations.heightPunch;
-            else if (type.equals("heightkick")) currentAnim = animations.heightKick;
-
+            switch (player.getAttack().getType()) {
+                case "punch" -> setAnim(animations.punch);
+                case "kick" -> setAnim(animations.kick);
+                case "heightpunch" -> setAnim(animations.heightPunch);
+                case "heightkick" -> setAnim(animations.heightKick);
+            }
             return;
         }
 
-        currentAnim = animations.idle;
+        if (player.isMoving()) {
+            setAnim(animations.move);
+            return;
+        }
+
+        setAnim(animations.idle);
     }
 
     public void update(long now) {
 
         chooseAnimation();
 
-        if (now - last > currentAnim.frameDuration) {
+        // pas step pour le run  avancer une frame par interval
+        if (currentAnim == animations.move) {
+            if (now - last > MOVE_STEP_INTERVAL) {
+                frame = (frame + 1) % currentAnim.framecount;
+                last = now;
+            }
+            return;
+        }
+
+        // idle/jump/attack : avance par timer normal
+        long dur = getAnimDuration(currentAnim);
+        if (now - last > dur) {
             frame = (frame + 1) % currentAnim.framecount;
             last = now;
         }
@@ -82,14 +115,20 @@ public class PlayerView {
         double drawX = player.getX();
         double drawY = groundY - currentAnim.frameHeight * scale - player.getY() * scale;
 
-        gc.drawImage(
-                currentAnim.sheet,
-                sx, sy,
-                currentAnim.frameWidth, currentAnim.frameHeight,
-                drawX, drawY,
-                currentAnim.frameWidth * scale,
-                currentAnim.frameHeight * scale
-        );
+        double w = currentAnim.frameWidth * scale;
+        double h = currentAnim.frameHeight * scale;
+
+        boolean facingLeft = player.getmoveleft();
+
+        if (!facingLeft) {
+            gc.drawImage(currentAnim.sheet, sx, sy, 
+                    currentAnim.frameWidth, currentAnim.frameHeight,
+                    drawX, drawY, w, h);
+        } else {
+            gc.drawImage(currentAnim.sheet, sx + currentAnim.frameWidth, sy,
+                    -currentAnim.frameWidth, currentAnim.frameHeight,
+                    drawX, drawY, w, h);
+        }
     }
 
     /**

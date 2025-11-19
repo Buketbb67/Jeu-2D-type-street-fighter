@@ -3,23 +3,29 @@ package com.game.model;
 import java.util.Random;
 
 public class Bot extends Character{
-
+    
     protected Random random = new Random(); 
     protected Attack attack; 
     protected State state; 
     protected Player player; 
 
+    private final String spritePath = "/default";
+    private AnimationManager animations;
+
     protected long lastDecisionTime = 0;
     protected static final long DECISION_INTERVAL = 500; // une décision toutes les demi secondes 
 
     public boolean hasAlreadyHit = false; // pour eviter de toucher plusieurs fois par attaque 
-// constructeur 
+
+    // constructeur 
+
 
     public Bot(Name name, int health, int x, int y, Player player){
         super(name, health, x, y);
         this.attack = new Attack();
         this.state = State.IDLE; 
         this.player = player; 
+        this.movespeed = 5.0f; 
         this.movespeed = 5.0f; 
     }
 
@@ -29,6 +35,7 @@ private boolean reactToPlayer() {
     float distance = distanceToPlayer();
 
     // si le joueur attaque
+    if (player.isAttacking()) {
     if (player.isAttacking()) {
         if (distance < 50) {        // quand trop proche alors bot va reculer
             moveleft();
@@ -41,6 +48,7 @@ private boolean reactToPlayer() {
     }
 
     // Si le joueur saute on attaque si le bot est proche
+    if (player.getisjumping() && distance < 100) {
     if (player.getisjumping() && distance < 100) {
         attack.goHeightKick();
         state = State.ATTACK;
@@ -219,6 +227,15 @@ public void update(){
     }
 }
 
+
+
+    public String getSpritePath() {
+        return spritePath;
+    } 
+
+    public AnimationManager getAnimations() {
+        return animations;
+    }
 
 
 }

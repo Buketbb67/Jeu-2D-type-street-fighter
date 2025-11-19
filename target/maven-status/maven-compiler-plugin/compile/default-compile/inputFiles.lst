@@ -1,3 +1,27 @@
+<<<<<<< HEAD
+/home/aya/epitech/T-JAV-501-STG_11/src/main/java/com/game/sound/Sound.java
+/home/aya/epitech/T-JAV-501-STG_11/src/main/java/com/game/test/GameTestMain.java
+/home/aya/epitech/T-JAV-501-STG_11/src/main/java/com/game/model/AnimationManager.java
+/home/aya/epitech/T-JAV-501-STG_11/src/main/java/com/game/view/Fightview.java
+/home/aya/epitech/T-JAV-501-STG_11/src/main/java/com/game/model/AnimConfig.java
+/home/aya/epitech/T-JAV-501-STG_11/src/main/java/com/game/model/MapType.java
+/home/aya/epitech/T-JAV-501-STG_11/src/main/java/com/game/main/Main.java
+/home/aya/epitech/T-JAV-501-STG_11/src/main/java/com/game/core/ScreeenManager.java
+/home/aya/epitech/T-JAV-501-STG_11/src/main/java/com/game/view/BotView.java
+/home/aya/epitech/T-JAV-501-STG_11/src/main/java/com/game/model/Attack.java
+/home/aya/epitech/T-JAV-501-STG_11/src/main/java/com/game/model/Character.java
+/home/aya/epitech/T-JAV-501-STG_11/src/main/java/com/game/core/Fight.java
+/home/aya/epitech/T-JAV-501-STG_11/src/main/java/com/game/model/Player.java
+/home/aya/epitech/T-JAV-501-STG_11/src/main/java/com/game/view/PlayerView.java
+/home/aya/epitech/T-JAV-501-STG_11/src/main/java/com/game/model/Bot.java
+/home/aya/epitech/T-JAV-501-STG_11/src/main/java/com/game/model/Name.java
+/home/aya/epitech/T-JAV-501-STG_11/src/main/java/com/game/menu/Menu.java
+/home/aya/epitech/T-JAV-501-STG_11/src/main/java/com/game/model/Skin.java
+/home/aya/epitech/T-JAV-501-STG_11/src/main/java/com/game/model/Animation.java
+/home/aya/epitech/T-JAV-501-STG_11/src/main/java/com/game/core/GameManager.java
+/home/aya/epitech/T-JAV-501-STG_11/src/main/java/com/game/App.java
+/home/aya/epitech/T-JAV-501-STG_11/src/main/java/com/game/model/State.java
+=======
 /home/buket/T-JAV-501-STG_11/src/main/java/com/game/sound/Sound.java
 /home/buket/T-JAV-501-STG_11/src/main/java/com/game/main/Main.java
 /home/buket/T-JAV-501-STG_11/src/main/java/com/game/model/State.java
@@ -17,3 +41,4 @@
 /home/buket/T-JAV-501-STG_11/src/main/java/com/game/model/Name.java
 /home/buket/T-JAV-501-STG_11/src/main/java/com/game/model/MapType.java
 /home/buket/T-JAV-501-STG_11/src/main/java/com/game/model/Attack.java
+>>>>>>> d3538bf570b951296990c88a5cbb9ecdaeb2cd42
