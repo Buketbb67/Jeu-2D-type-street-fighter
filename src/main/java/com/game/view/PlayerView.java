@@ -15,14 +15,13 @@ public class PlayerView {
     private int frame = 0;
     private long last = 0;
 
-    private final double scale = 3.0;
+    private final double scale = 5;
 
+    // Durées des animations en nanosecondes
     private final long ATTACK_FRAME_TIME = 120_000_000;
-    private final long MOVE_STEP_INTERVAL = 260_000_000; // marche plus lente
+    private final long MOVE_STEP_INTERVAL = 260_000_000;
     private final long IDLE_FRAME_TIME = 300_000_000;
     private final long JUMP_FRAME_TIME = 200_000_000;
-
-    private boolean moveStepReady = true;
 
     public PlayerView(Player player) {
         this.player = player;
@@ -30,29 +29,25 @@ public class PlayerView {
         this.currentAnim = animations.idle;
     }
 
+    // Change d'animation si nécessaire
     private void setAnim(Animation anim) {
         if (currentAnim != anim && anim != null) {
             currentAnim = anim;
             frame = 0;
             last = 0;
-            moveStepReady = true;
         }
     }
 
+    // Retourne la durée d'une animation
     private long getAnimDuration(Animation anim) {
-        if (anim == animations.punch || anim == animations.heightPunch ||  anim == animations.heightKick)
-           
+        if (anim == animations.punch || anim == animations.heightPunch || anim == animations.heightKick)
             return ATTACK_FRAME_TIME;
-
-        if (anim == animations.move)
-            return MOVE_STEP_INTERVAL;
-
-        if (anim == animations.jump)
-            return JUMP_FRAME_TIME;
-
+        if (anim == animations.move) return MOVE_STEP_INTERVAL;
+        if (anim == animations.jump) return JUMP_FRAME_TIME;
         return IDLE_FRAME_TIME;
     }
 
+    // Choix de l'animation selon l'état du joueur
     private void chooseAnimation() {
 
         if (player.getisjumping() && player.isAttacking()) {
@@ -86,86 +81,73 @@ public class PlayerView {
         setAnim(animations.idle);
     }
 
+    // Met à jour la frame selon le temps
     public void update(long now) {
-
         chooseAnimation();
 
-        // pas step pour le run  avancer une frame par interval
+        long duration = getAnimDuration(currentAnim);
         if (currentAnim == animations.move) {
+            // Avance lentement pour le déplacement
             if (now - last > MOVE_STEP_INTERVAL) {
                 frame = (frame + 1) % currentAnim.framecount;
                 last = now;
             }
-            return;
-        }
-
-        // idle/jump/attack : avance par timer normal
-        long dur = getAnimDuration(currentAnim);
-        if (now - last > dur) {
+        } else if (now - last > duration) {
             frame = (frame + 1) % currentAnim.framecount;
             last = now;
         }
     }
 
+    // Dessine le joueur sur le canvas
     public void render(GraphicsContext gc, double groundY) {
+        if (currentAnim == null || currentAnim.sheet == null) return;
 
         int sx = currentAnim.getSX(frame);
         int sy = currentAnim.getSY(frame);
 
-        double drawX = player.getX();
-        double drawY = groundY - currentAnim.frameHeight * scale - player.getY() * scale;
+        double drawWidth = currentAnim.frameWidth * scale;
+        double drawHeight = currentAnim.frameHeight * scale;
 
-        double w = currentAnim.frameWidth * scale;
-        double h = currentAnim.frameHeight * scale;
+        double drawX = player.getX();
+        double drawY = groundY - drawHeight - player.getY() * scale;
 
         boolean facingLeft = player.getmoveleft();
 
         if (!facingLeft) {
-            gc.drawImage(currentAnim.sheet, sx, sy, 
-                    currentAnim.frameWidth, currentAnim.frameHeight,
-                    drawX, drawY, w, h);
+            gc.drawImage(currentAnim.sheet, sx, sy, currentAnim.frameWidth, currentAnim.frameHeight,
+                    drawX, drawY, drawWidth, drawHeight);
         } else {
             gc.drawImage(currentAnim.sheet, sx + currentAnim.frameWidth, sy,
                     -currentAnim.frameWidth, currentAnim.frameHeight,
-                    drawX, drawY, w, h);
+                    drawX, drawY, drawWidth, drawHeight);
         }
     }
-
-    /**
-     * Render the current animation centered on centerX with a custom scale.
-     * Useful for selection preview where we want the character bigger and centered.
-     */
-    public void renderAt(GraphicsContext gc, double groundY, double centerX, double customScale) {
+        // Permet d'afficher un personnage à une position précise (utilisé dans le Menu)
+    public void renderAt(GraphicsContext gc, double groundY, double centerX, double scaleOverride) {
+        if (currentAnim == null || currentAnim.sheet == null) return;
 
         int sx = currentAnim.getSX(frame);
         int sy = currentAnim.getSY(frame);
 
-        double drawWidth = currentAnim.frameWidth * customScale;
-        double drawHeight = currentAnim.frameHeight * customScale;
+        double drawWidth = currentAnim.frameWidth * scaleOverride;
+        double drawHeight = currentAnim.frameHeight * scaleOverride;
 
+        // Position centrée horizontalement
         double drawX = centerX - drawWidth / 2.0;
-        double drawY = groundY - drawHeight - player.getY() * customScale;
+        double drawY = groundY - drawHeight;
 
-        // Désactiver le lissage pour préserver un rendu pixel-art net
-        try { gc.setImageSmoothing(false); } catch (Exception ignored) {}
+        boolean facingLeft = player.getmoveleft();
 
-        gc.drawImage(
-                currentAnim.sheet,
-                sx, sy,
-                currentAnim.frameWidth, currentAnim.frameHeight,
-                drawX, drawY,
-                drawWidth,
-                drawHeight
-        );
-
-        try { gc.setImageSmoothing(true); } catch (Exception ignored) {}
+        if (!facingLeft) {
+            gc.drawImage(currentAnim.sheet, sx, sy,
+                    currentAnim.frameWidth, currentAnim.frameHeight,
+                    drawX, drawY, drawWidth, drawHeight);
+        } else {
+            gc.drawImage(currentAnim.sheet, sx + currentAnim.frameWidth, sy,
+                    -currentAnim.frameWidth, currentAnim.frameHeight,
+                    drawX, drawY, drawWidth, drawHeight);
+        }
     }
 
-    /**
-     * Compatibilité : render sans groundY utilise la hauteur du canvas comme groundY.
-     */
-    public void render(GraphicsContext gc) {
-        double groundY = gc.getCanvas() != null ? gc.getCanvas().getHeight() : 600;
-        render(gc, groundY);
-    }
+
 }

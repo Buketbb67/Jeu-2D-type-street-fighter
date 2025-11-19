@@ -16,11 +16,12 @@ public class MainTest extends Application {
 
         GameManager gameManager = new GameManager(stage, scene, root);
 
-        // Pour l'instant on choisit un personnage "dummy"
-        Object selectedCharacter = "Ryu";
+        // Sélection d’un personnage pour le test
+        Object selectedCharacter = "Chunkli";
         gameManager.startGame(selectedCharacter);
 
         stage.setScene(scene);
+        stage.setTitle("Test Fight");
         stage.show();
     }
 

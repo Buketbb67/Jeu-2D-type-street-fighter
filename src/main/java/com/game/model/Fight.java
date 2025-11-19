@@ -1,6 +1,7 @@
 package com.game.model;
 
 import com.game.menu.Menu;
+import com.game.view.Fightview;
 
 import javafx.animation.AnimationTimer;
 import javafx.geometry.Rectangle2D;

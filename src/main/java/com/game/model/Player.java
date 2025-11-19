@@ -41,19 +41,19 @@ public class Player extends Character {
         switch (name) {
             case Aya -> {
                 health = 100;
-                spritePath = "Ryu/anim.json";
+                spritePath = "Ryu";
             }
             case Buket -> {
                 health = 100;
-                spritePath = "Sakura/anim.json";
+                spritePath = "Sakura";
             }
             case Dims -> {
                 health = 100;
-                spritePath = "Terry/anim.json";
+                spritePath = "Terry";
             }
             case Theo -> {
                 health = 100;
-                spritePath = "Chunli/anim.json";
+                spritePath = "Chunli";
             }
 
             default -> {

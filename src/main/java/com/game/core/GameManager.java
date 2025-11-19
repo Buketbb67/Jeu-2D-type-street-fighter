@@ -81,4 +81,11 @@ public class GameManager {
         // fightView = new FightView(root, fight);
         // fightView.show();
 
+
+    public void handle(long now) {
+        fightview.update(now);  // met à jour les frames
+        fightview.render();     // redessine
+    }
+
+
     }
