@@ -14,7 +14,6 @@ public class Player extends Character {
     private final String spritePath;
     private AnimationManager animations;
 
-    
     public Player(Name name, int health, int x, int y) {
         this(name, health, x, y, "/default");
     }
