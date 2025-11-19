@@ -47,6 +47,16 @@ public abstract class Character {
 
     protected final float GROUND_LEVEL = 0; // le sol
 
+    protected boolean facingRight = true; // le perso regarde à droite 
+    
+    // taille hitbox d'attaque 
+    protected float attackWidth = 50f; 
+    protected float attackHeight = 40f; 
+
+    // l'endroit d'apparition de la hitbox de l'attaque par rapport 
+    protected float attackOffsetX = 30f;
+    protected float attackOffsetY = 20f; 
+
     public Character(Name name, int health, int x, int y) {
         this.name = name;
         this.positionX = x;
@@ -79,6 +89,7 @@ public abstract class Character {
         facingRight = false;
         velocityX = -movespeed;
         state = State.MOVE;
+        facingRight = false; 
     }
 
     public void moveright() {

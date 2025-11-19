@@ -6,8 +6,10 @@ import java.util.Set;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 
+
 public class Player extends Character {
 
+    public boolean hasAlreadyHit = false; // pour eviter de toucher plusieurs fois par attaque 
     private final Set<KeyCode> keysPressed = new HashSet<>();
     private final String spritePath;
     private AnimationManager animations;

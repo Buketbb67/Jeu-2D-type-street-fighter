@@ -1,13 +1,22 @@
 package com.game.menu;
 
 import com.game.main.Main;
+import com.game.model.Bot;
+import com.game.view.*;
+import com.game.model.Name;
+import com.game.model.Player;
+import com.game.view.PlayerView;
 
+import javafx.animation.AnimationTimer;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
+import javafx.scene.canvas.Canvas;
+import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
@@ -16,7 +25,6 @@ import javafx.stage.Stage;
  * Classe responsable de la construction et de la gestion du menu principal.
  */
 public class Menu {
-    
 
     /**
      * Construit et affiche le menu (ajoute les nodes nécessaires dans le root).
@@ -26,7 +34,9 @@ public class Menu {
      * @param mainScene la Scene principale (pour revenir depuis Rules)
      */
     public static void showMenu(Stage stage, StackPane root, Scene mainScene) {
+
         // Créer une nouvelle page (VBox) avec 3 boutons verticalement : Solo, 2players, Rules
+        
         VBox menuBox = new VBox(100);
         menuBox.setAlignment(Pos.CENTER);
 
@@ -39,29 +49,20 @@ public class Menu {
         Image twoImg = Main.loadImage("/image/2players_Btn.png");
         Image rulesImg = Main.loadImage("/image/Rules_Btn.png");
 
-            ImageView soloIv = new ImageView(soloImg);
-            soloIv.setPreserveRatio(true);
-            soloIv.setFitWidth(400);
-            soloIv.setMouseTransparent(true);
-            soloIv.setPickOnBounds(false);
-            soloBtn.setGraphic(soloIv);
-            soloBtn.setPickOnBounds(false);
+        ImageView soloIv = new ImageView(soloImg);
+        soloIv.setPreserveRatio(true);
+        soloIv.setFitWidth(400);
+        soloBtn.setGraphic(soloIv);
 
-            ImageView twoIv = new ImageView(twoImg);
-            twoIv.setPreserveRatio(true);
-            twoIv.setFitWidth(400);
-            twoIv.setMouseTransparent(true);
-            twoIv.setPickOnBounds(false);
-            twoPlayersBtn.setGraphic(twoIv);
-            twoPlayersBtn.setPickOnBounds(false);
+        ImageView twoIv = new ImageView(twoImg);
+        twoIv.setPreserveRatio(true);
+        twoIv.setFitWidth(400);
+        twoPlayersBtn.setGraphic(twoIv);
 
-            ImageView rulesIv = new ImageView(rulesImg);
-            rulesIv.setPreserveRatio(true);
-            rulesIv.setFitWidth(400);
-            rulesIv.setMouseTransparent(true);
-            rulesIv.setPickOnBounds(false);
-            rulesBtn.setGraphic(rulesIv);
-            rulesBtn.setPickOnBounds(false);
+        ImageView rulesIv = new ImageView(rulesImg);
+        rulesIv.setPreserveRatio(true);
+        rulesIv.setFitWidth(400);
+        rulesBtn.setGraphic(rulesIv);
 
         String imgBtnStyle = "-fx-background-color: transparent;";
         soloBtn.setStyle(imgBtnStyle);
@@ -74,10 +75,297 @@ public class Menu {
         root.getChildren().add(menuBox);
 
         // Actions
-        soloBtn.setOnAction(ev -> System.out.println("Solo sélectionné"));
-        twoPlayersBtn.setOnAction(ev -> System.out.println("2players sélectionné"));
+        soloBtn.setOnAction(ev -> {
+            System.out.println("Solo button clicked!"); // DEBUG
+            
+            // Construire l'écran de sélection de personnage
+            StackPane selectRoot = new StackPane();
+            Scene selectScene = new Scene(selectRoot, mainScene.getWidth(), mainScene.getHeight());
+
+            Image bg = Main.loadImage("/image/Background.png");
+            if (bg != null) {
+                ImageView bgIv = new ImageView(bg);
+                bgIv.setPreserveRatio(true);
+                bgIv.setFitWidth(1900);
+                bgIv.setFitHeight(1080);
+                bgIv.setMouseTransparent(true);
+                selectRoot.getChildren().add(bgIv);
+            }
+
+            // Aperçu central avec flèches
+            final int previewW = 700;
+            final int previewH = 700;
+            Canvas preview = new Canvas(previewW, previewH);
+            GraphicsContext gc = preview.getGraphicsContext2D();
+
+            Name[] names = Name.values();
+            final int[] currentIndex = new int[] { 0 };
+
+            Player[] playerHolder = new Player[] { new Player(names[currentIndex[0]], 100, 0, 0) };
+            PlayerView[] pvHolder = new PlayerView[] { new PlayerView(playerHolder[0]) };
+
+            HBox centerHBox = new HBox(10);
+            centerHBox.setAlignment(Pos.CENTER);
+
+            Button leftBtn = new Button("<");
+            leftBtn.setStyle("-fx-font-size: 48px; -fx-background-color: rgba(255,255,255,0.1); -fx-text-fill: white;");
+            leftBtn.setMinSize(100, 50);
+
+            Button rightBtn = new Button(">");
+            rightBtn.setStyle("-fx-font-size: 48px; -fx-background-color: rgba(255,255,255,0.1); -fx-text-fill: white;");
+            rightBtn.setMinSize(100, 50);
+
+            centerHBox.getChildren().addAll(leftBtn, preview, rightBtn);
+
+            Label nameLabel = new Label(names[currentIndex[0]].toString());
+            nameLabel.setStyle("-fx-font-size: 32px; -fx-text-fill: black; -fx-font-weight: bold;");
+
+            VBox centerVBox = new VBox(-100, nameLabel, centerHBox);
+            centerVBox.setAlignment(Pos.CENTER);
+            selectRoot.getChildren().add(centerVBox);
+
+            // Play / Back
+            VBox btnBox = new VBox(20);
+            btnBox.setAlignment(Pos.BOTTOM_CENTER);
+            btnBox.setTranslateY(-40);
+
+            Button playBtn = new Button();
+            Image playImg = Main.loadImage("/image/Start_Btn.png");
+            if (playImg != null) {
+                ImageView playIv = new ImageView(playImg);
+                playIv.setPreserveRatio(true);
+                playIv.setFitWidth(200);
+                playBtn.setGraphic(playIv);
+                playBtn.setStyle("-fx-background-color: transparent;");
+            } else playBtn.setText("Play");
+
+            Button backBtn = new Button();
+            Image backImg = Main.loadImage("/image/Back_Btn.png");
+            if (backImg != null) {
+                ImageView backIv = new ImageView(backImg);
+                backIv.setPreserveRatio(true);
+                backIv.setFitWidth(150);
+                backBtn.setGraphic(backIv);
+                backBtn.setStyle("-fx-background-color: transparent;");
+            } else backBtn.setText("Back");
+
+            btnBox.getChildren().addAll(playBtn, backBtn);
+            selectRoot.getChildren().add(btnBox);
+
+            // Preview loop
+            AnimationTimer previewLoop = new AnimationTimer() {
+                @Override
+                public void handle(long now) {
+                    pvHolder[0].update(now);
+                    gc.clearRect(0, 0, preview.getWidth(), preview.getHeight());
+                    double groundY = previewH * 0.78;
+                    pvHolder[0].render(gc, groundY);
+                }
+            };
+            previewLoop.start();
+
+            backBtn.setOnAction(backEv -> {
+                previewLoop.stop();
+                stage.setScene(mainScene);
+            });
+
+            // navigation
+            leftBtn.setOnAction(e2 -> {
+                currentIndex[0] = (currentIndex[0] - 1 + names.length) % names.length;
+                playerHolder[0] = new Player(names[currentIndex[0]], 100, 0, 0);
+                pvHolder[0] = new PlayerView(playerHolder[0]);
+                nameLabel.setText(names[currentIndex[0]].toString());
+            });
+
+            rightBtn.setOnAction(e2 -> {
+                currentIndex[0] = (currentIndex[0] + 1) % names.length;
+                playerHolder[0] = new Player(names[currentIndex[0]], 100, 0, 0);
+                pvHolder[0] = new PlayerView(playerHolder[0]);
+                nameLabel.setText(names[currentIndex[0]].toString());
+            });
+
+            playBtn.setOnAction(playEv -> {
+                previewLoop.stop();
+                Player selected = playerHolder[0];
+                Bot bot = new Bot(Name.Buket, 100, 600, 0, selected);
+                Fightview fightView = new Fightview(selected, bot);
+                Fight fight = new Fight(
+                    selected,
+                    bot,
+                    fightView,
+                    stage,
+                    selectRoot,
+                    selectScene);
+                
+                fight.startfight();
+
+                StackPane fightRoot = new StackPane();
+                fightRoot.getChildren().add(fightView.getCanvas());
+                Scene fightScene = new Scene(fightRoot, mainScene.getWidth(), mainScene.getHeight());
+                stage.setScene(fightScene);
+            });
+
+            stage.setScene(selectScene);
+        });
+        
+        twoPlayersBtn.setOnAction(ev -> {
+            System.out.println("2 Players button clicked!"); // DEBUG
+            
+            // Construire l'écran de sélection pour 2 joueurs (deux aperçus côte à côte)
+            StackPane selectRoot = new StackPane();
+            Scene selectScene = new Scene(selectRoot, mainScene.getWidth(), mainScene.getHeight());
+
+            Image bg = Main.loadImage("/image/Background.png");
+            if (bg != null) {
+                ImageView bgIv = new ImageView(bg);
+                bgIv.setPreserveRatio(true);
+                bgIv.setFitWidth(1900);
+                bgIv.setFitHeight(1080);
+                bgIv.setMouseTransparent(true);
+                selectRoot.getChildren().add(bgIv);
+            }
+
+            final int previewW = 500;
+            final int previewH = 500;
+            Canvas preview1 = new Canvas(previewW, previewH);
+            Canvas preview2 = new Canvas(previewW, previewH);
+            GraphicsContext gc1 = preview1.getGraphicsContext2D();
+            GraphicsContext gc2 = preview2.getGraphicsContext2D();
+
+            Name[] names = Name.values();
+            final int[] idx1 = new int[] { 0 };
+            final int[] idx2 = new int[] { 1 % names.length };
+
+            Player[] player1Holder = new Player[] { new Player(names[idx1[0]], 100, 0, 0) };
+            Player[] player2Holder = new Player[] { new Player(names[idx2[0]], 100, 600, 0) };
+
+            PlayerView[] pv1Holder = new PlayerView[] { new PlayerView(player1Holder[0]) };
+            PlayerView[] pv2Holder = new PlayerView[] { new PlayerView(player2Holder[0]) };
+
+            // Controls for player 1
+            Button left1 = new Button("<");
+            left1.setStyle("-fx-font-size: 36px; -fx-background-color: rgba(255,255,255,0.08); -fx-text-fill: white;");
+            left1.setMinSize(80, 40);
+            Button right1 = new Button(">");
+            right1.setStyle("-fx-font-size: 36px; -fx-background-color: rgba(255,255,255,0.08); -fx-text-fill: white;");
+            right1.setMinSize(80, 40);
+
+            Label name1 = new Label(names[idx1[0]].toString());
+            name1.setStyle("-fx-font-size: 24px; -fx-text-fill: black; -fx-font-weight: bold;");
+
+            HBox previewBox1 = new HBox(8, left1, preview1, right1);
+            previewBox1.setAlignment(Pos.CENTER);
+            VBox playerBox1 = new VBox(8, name1, previewBox1);
+            playerBox1.setAlignment(Pos.CENTER);
+
+            // Controls for player 2
+            Button left2 = new Button("<");
+            left2.setStyle("-fx-font-size: 36px; -fx-background-color: rgba(255,255,255,0.08); -fx-text-fill: white;");
+            left2.setMinSize(80, 40);
+            Button right2 = new Button(">");
+            right2.setStyle("-fx-font-size: 36px; -fx-background-color: rgba(255,255,255,0.08); -fx-text-fill: white;");
+            right2.setMinSize(80, 40);
+
+            Label name2 = new Label(names[idx2[0]].toString());
+            name2.setStyle("-fx-font-size: 24px; -fx-text-fill: black; -fx-font-weight: bold;");
+
+            HBox previewBox2 = new HBox(8, left2, preview2, right2);
+            previewBox2.setAlignment(Pos.CENTER);
+            VBox playerBox2 = new VBox(8, name2, previewBox2);
+            playerBox2.setAlignment(Pos.CENTER);
+
+            HBox centerHBox = new HBox(40, playerBox1, playerBox2);
+            centerHBox.setAlignment(Pos.CENTER);
+            VBox centerVBox = new VBox(20, centerHBox);
+            centerVBox.setAlignment(Pos.CENTER);
+            selectRoot.getChildren().add(centerVBox);
+
+            // Play / Back buttons
+            VBox btnBox = new VBox(20);
+            btnBox.setAlignment(Pos.BOTTOM_CENTER);
+            btnBox.setTranslateY(-40);
+
+            Button playBtn = new Button();
+            Image playImg = Main.loadImage("/image/Start_Btn.png");
+            if (playImg != null) {
+                ImageView playIv = new ImageView(playImg);
+                playIv.setPreserveRatio(true);
+                playIv.setFitWidth(200);
+                playBtn.setGraphic(playIv);
+                playBtn.setStyle("-fx-background-color: transparent;");
+            } else playBtn.setText("Play");
+
+            Button backBtn = new Button();
+            Image backImg = Main.loadImage("/image/Back_Btn.png");
+            if (backImg != null) {
+                ImageView backIv = new ImageView(backImg);
+                backIv.setPreserveRatio(true);
+                backIv.setFitWidth(150);
+                backBtn.setGraphic(backIv);
+                backBtn.setStyle("-fx-background-color: transparent;");
+            } else backBtn.setText("Back");
+
+            btnBox.getChildren().addAll(playBtn, backBtn);
+            selectRoot.getChildren().add(btnBox);
+
+            // Navigation actions
+            left1.setOnAction(e -> {
+                idx1[0] = (idx1[0] - 1 + names.length) % names.length;
+                player1Holder[0] = new Player(names[idx1[0]], 100, 0, 0);
+                pv1Holder[0] = new PlayerView(player1Holder[0]);
+                name1.setText(names[idx1[0]].toString());
+            });
+            right1.setOnAction(e -> {
+                idx1[0] = (idx1[0] + 1) % names.length;
+                player1Holder[0] = new Player(names[idx1[0]], 100, 0, 0);
+                pv1Holder[0] = new PlayerView(player1Holder[0]);
+                name1.setText(names[idx1[0]].toString());
+            });
+
+            left2.setOnAction(e -> {
+                idx2[0] = (idx2[0] - 1 + names.length) % names.length;
+                player2Holder[0] = new Player(names[idx2[0]], 100, 600, 0);
+                pv2Holder[0] = new PlayerView(player2Holder[0]);
+                name2.setText(names[idx2[0]].toString());
+            });
+            right2.setOnAction(e -> {
+                idx2[0] = (idx2[0] + 1) % names.length;
+                player2Holder[0] = new Player(names[idx2[0]], 100, 600, 0);
+                pv2Holder[0] = new PlayerView(player2Holder[0]);
+                name2.setText(names[idx2[0]].toString());
+            });
+
+            // Preview loop: met à jour et rend les deux aperçus
+            AnimationTimer previewLoop = new AnimationTimer() {
+                @Override
+                public void handle(long now) {
+                    pv1Holder[0].update(now);
+                    pv2Holder[0].update(now);
+
+                    gc1.clearRect(0, 0, preview1.getWidth(), preview1.getHeight());
+                    gc2.clearRect(0, 0, preview2.getWidth(), preview2.getHeight());
+
+                    double groundY = previewH * 0.78;
+                    pv1Holder[0].render(gc1, groundY);
+                    pv2Holder[0].render(gc2, groundY);
+                }
+            };
+            previewLoop.start();
+
+            playBtn.setOnAction(playEv -> {
+                previewLoop.stop();
+            });
+
+            backBtn.setOnAction(backEv -> {
+                previewLoop.stop();
+                stage.setScene(mainScene);
+            });
+
+            stage.setScene(selectScene);
+        });
 
         rulesBtn.setOnAction(ev -> {
+            System.out.println("Rules button clicked!"); // DEBUG
 
             // Construire la scène des règles
             VBox rulesBox = new VBox(20);
@@ -114,8 +402,6 @@ public class Menu {
                 ImageView backIv = new ImageView(backImg);
                 backIv.setPreserveRatio(true);
                 backIv.setFitWidth(150);
-                backIv.setMouseTransparent(true);
-                backBtn.setPickOnBounds(false);
                 backBtn.setGraphic(backIv);
                 backBtn.setStyle("-fx-background-color: transparent;");
             } else {
@@ -129,23 +415,21 @@ public class Menu {
             Scene rulesScene = new Scene(rulesRoot, mainScene.getWidth(), mainScene.getHeight());
 
             Image rulesBg = Main.loadImage("/image/Background.png");
-                ImageView rulesBgIv = new ImageView(rulesBg);
-                rulesBgIv.setPreserveRatio(true);
-                rulesBgIv.setFitWidth(1900);
-                rulesBgIv.setFitHeight(1080);
-                rulesBgIv.setMouseTransparent(true);
-                rulesRoot.getChildren().add(rulesBgIv);
+            ImageView rulesBgIv = new ImageView(rulesBg);
+            rulesBgIv.setPreserveRatio(true);
+            rulesBgIv.setFitWidth(1900);
+            rulesBgIv.setFitHeight(1080);
+            rulesBgIv.setMouseTransparent(true);
+            rulesRoot.getChildren().add(rulesBgIv);
 
             rulesRoot.getChildren().add(rulesBox);
 
             backBtn.setOnAction(backEv -> {
                 stage.setScene(mainScene);
-                if (root.getChildren().contains(menuBox)) {
-                }
             });
 
             stage.setScene(rulesScene);
         });
     }
-}
 
+}

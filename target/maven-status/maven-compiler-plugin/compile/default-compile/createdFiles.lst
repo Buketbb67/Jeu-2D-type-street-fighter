@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 com/game/model/AnimationManager$1.class
 com/game/core/GameManager.class
 com/game/core/Fight$1.class
@@ -24,3 +25,5 @@ com/game/model/Bot.class
 com/game/view/Fightview.class
 com/game/model/Skin.class
 com/game/menu/Menu.class
+=======
+>>>>>>> d3538bf570b951296990c88a5cbb9ecdaeb2cd42

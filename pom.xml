@@ -53,12 +53,46 @@
             <scope>test</scope>
         </dependency>
 
+<<<<<<< HEAD
+=======
+        <!-- Pour charger les sons -->
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-media</artifactId>
+            <version>${javafx.version}</version>
+            <classifier>${javafx.platform}</classifier>
+        </dependency>
+
+        
+>>>>>>> d3538bf570b951296990c88a5cbb9ecdaeb2cd42
     </dependencies>
 
     <build>
         <plugins>
 
+<<<<<<< HEAD
             <!-- Plugin JavaFX principal (lance ton vrai jeu) -->
+=======
+            <!-- Java compiler -->
+        <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-compiler-plugin</artifactId>
+            <version>3.11.0</version>
+            <configuration>
+                <source>21</source>
+                <target>21</target>
+                <compilerArgs>
+                    <arg>--add-modules</arg>
+                    <arg>java.desktop</arg>
+                </compilerArgs>
+            </configuration>
+        </plugin>
+
+
+
+
+            <!-- Plugin pour lancer facilement une application JavaFX -->
+>>>>>>> d3538bf570b951296990c88a5cbb9ecdaeb2cd42
             <plugin>
                 <groupId>org.openjfx</groupId>
                 <artifactId>javafx-maven-plugin</artifactId>
