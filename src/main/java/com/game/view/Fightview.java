@@ -47,6 +47,8 @@ public class Fightview extends StackPane {
 
         this.canvas = new Canvas(800, 600);
         this.gc = canvas.getGraphicsContext2D();
+
+        this.getChildren().add(canvas); // on ajoute le canva dans fightviw 
     }
 
     // --- FONCTION PRINCIPALE D'AFFICHAGE ---

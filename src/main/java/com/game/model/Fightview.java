@@ -1,16 +1,14 @@
 package com.game.model;
 
-import com.game.model.Bot;
-import com.game.model.Player;
+import com.game.view.BotView;
 import com.game.view.PlayerView;
-import.com.game.view.BotView; 
 
+import javafx.geometry.Rectangle2D;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
-import javafx.geometry.Rectangle2D;
 
 public class Fightview {
 
@@ -41,7 +39,7 @@ public class Fightview {
         this.bot = bot;
 
         this.playerView = new PlayerView(player);
-        this.botView = new Botview(bot);
+        this.botView = new BotView(bot);
 
         this.background = new Image("/image/Fightplace.png");
 
@@ -58,7 +56,7 @@ public class Fightview {
 
         // Personnages
         playerView.render(gc, 12);
-        botView.render(gc);
+        botView.render(gc, 20);
 
         // Barres de vie
         drawHealthBar();

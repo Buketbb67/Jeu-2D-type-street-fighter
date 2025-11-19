@@ -12,13 +12,6 @@ public abstract class Character {
     protected int health;
     protected float height;
     protected float width;
-    protected boolean facingRight = true;
-
-    protected float attackOffsetX = 20;
-    protected float attackOffsetY = 30;
-    protected float attackWidth = 40;
-    protected float attackHeight = 30; 
-
 
     protected int positionX;
     protected float positionY;
