@@ -1,5 +1,8 @@
 package com.game.model;
 
+
+import javafx.geometry.Rectangle2D;
+
 public abstract class Character {
 
     protected Name name;
@@ -9,6 +12,13 @@ public abstract class Character {
     protected int health;
     protected float height;
     protected float width;
+    protected boolean facingRight = true;
+
+    protected float attackOffsetX = 20;
+    protected float attackOffsetY = 30;
+    protected float attackWidth = 40;
+    protected float attackHeight = 30; 
+
 
     protected int positionX;
     protected float positionY;
@@ -32,7 +42,7 @@ public abstract class Character {
     protected boolean isattacking = false;
     protected boolean moveright = false;
     protected boolean moveleft = false;
-    protected float movespeed;
+    protected float movespeed = 0;
     protected State state = State.IDLE;
 
     protected final float GROUND_LEVEL = 0; // le sol
@@ -45,6 +55,7 @@ public abstract class Character {
         this.attack = new Attack();
         this.width = 50;
         this.height = 100;
+        this.movespeed = 3.0f;
     }
 
     public int getX() {
@@ -54,26 +65,46 @@ public abstract class Character {
     public float getY() {
         return positionY;
     }
+    public void setX(int x) {
+        this.positionX = x;
+}
+
+    public void setY(float y) {
+        this.positionY = y;
+    }
+
 
     public void moveleft() {
         moveleft = true;
+        facingRight = false;
         velocityX = -movespeed;
         state = State.MOVE;
     }
 
     public void moveright() {
         moveright = true;
+        facingRight = true;
         velocityX = movespeed;
         state = State.MOVE;
+    }
+
+    public boolean isFacingRight(){ 
+        return facingRight; 
     }
 
     public void jump() {
         if (onground) {
             onground = false;
             isjumping = true;
+            jumpStartTime = System.currentTimeMillis(); 
+            jumpHeld = true; 
             velocityY = jumpStrength; // vers le haut
             state = State.JUMP;
         }
+    }
+
+    public void releaseJump() {
+        jumpHeld = false;
     }
 
     public void applyGravity() {
@@ -187,6 +218,11 @@ public abstract class Character {
         return health;
     }
 
+    public void setHealth(int health) {
+         this.health = health;
+    }
+
+
     public boolean getisjumping() {
         return isjumping;
     }
@@ -216,6 +252,31 @@ public abstract class Character {
     }
     public boolean getmoveleft() {
         return moveleft;
+    }
+
+    // hurtbox est l'endroit auquel est touché le personnage 
+    public Rectangle2D getHurtbox(){
+        return new Rectangle2D(positionX, positionY, width, height);
+    }
+
+    // hitbox est une zone active seulement quand le perso attaque
+
+    public Rectangle2D getHitbox(){
+        if (!isAttacking() || !attackIsActive()) return null; 
+    
+    float hitboxhorizontal; // pour calculer la position horizontale de la hitbox = angle sup gauche hitbox 
+    
+    if(facingRight){ // si le perso regarde à droit 
+        hitboxhorizontal = positionX + attackOffsetX; 
+    } else { // si le perso regarde à gauche 
+        hitboxhorizontal = positionX - attackOffsetX - attackWidth; 
+    }
+
+    // calcul de la position verticale hitbox 
+    float hitboxvertical = positionY + attackOffsetY; 
+
+    return new Rectangle2D(hitboxhorizontal, hitboxvertical, attackWidth, attackHeight);
+
     }
 
 }

@@ -1,4 +1,4 @@
-package com.game.model;
+package com.game.model; 
 
 import java.util.HashSet;
 import java.util.Set;
@@ -11,11 +11,56 @@ public class Player extends Character {
     private final Set<KeyCode> keysPressed = new HashSet<>();
     private final String spritePath;
     private AnimationManager animations;
+
+    public boolean hasAlreadyHit = false; // pour eviter de toucher plusieurs fois par attaque
     
     public Player(Name name, int health, int x, int y) {
         this(name, health, x, y, "/default");
     }
 
+    // constructeur pour GameManager
+    public Player(Object selectedCharacter) {
+        super(Name.Aya, 100, 100, 0); // valeurs par défaut temporaires
+
+        // On suppose que selectedCharacter est de type Name
+        Name name;
+        if (selectedCharacter instanceof Name) {
+            name = (Name) selectedCharacter;
+        } else {
+            name = Name.Aya;
+        }
+        this.name = name;
+
+        // Définir stats et sprite en fonction du personnage choisi
+        int health = 100;
+        int startX = 100;
+        float startY = 0;
+        String spritePath = "/sprites/default/";
+
+        switch (name) {
+            case Aya -> {
+                health = 100;
+                spritePath = "/sprites/hero/";
+            }
+            case Buket -> {
+                health = 100;
+                spritePath = "/sprites/ninja/";
+            }
+            case Theo -> {
+                health = 100;
+                spritePath = "/sprites/warrior/";
+            }
+            default -> {
+            }
+        }
+
+        this.health = health;
+        this.positionX = startX;
+        this.positionY = startY;
+        this.movespeed = 5.0f;
+        this.spritePath = spritePath;
+        this.animations = new AnimationManager(spritePath);
+    }
 
     public Player(Name name, int health, int x, int y, String spritePath) {
         super(name, health, x, y);
@@ -68,46 +113,43 @@ public class Player extends Character {
             moving = true;
         }
 
-        if (!moving) stopMoving();
+        if (!moving) {
+            stopMoving();
+        }
 
         boolean jumpKey =
                 keysPressed.contains(KeyCode.UP) ||
                 keysPressed.contains(KeyCode.Z) ||
                 keysPressed.contains(KeyCode.SPACE);
 
-        boolean attackA = keysPressed.contains(KeyCode.A);
-        boolean attackE = keysPressed.contains(KeyCode.E);
-        boolean attack = attackA || attackE;
-
-        // jump
         if (jumpKey && onground) {
             jump();
         }
 
-        // priorité attaques en l'air 
-        if (!onground && attack) {
-            if (attackA) startAttack("heightpunch");
+        boolean LR = keysPressed.contains(KeyCode.LEFT) || keysPressed.contains(KeyCode.Q) || keysPressed.contains(KeyCode.RIGHT) || keysPressed.contains(KeyCode.D);
+
+                  
+        if (jumpKey && (keysPressed.contains(KeyCode.A) || keysPressed.contains(KeyCode.E))) {
+            if (keysPressed.contains(KeyCode.A)) startAttack("heightpunch");
             else startAttack("heightkick");
         }
 
-        //attaques rapides pendant déplacement
-        else if (moving && attack) {
-            if (attackA) startAttack("speedpunch");
+        else if (LR && (keysPressed.contains(KeyCode.A) || keysPressed.contains(KeyCode.E))) {
+            if (keysPressed.contains(KeyCode.A)) startAttack("speedpunch");
             else startAttack("speedkick");
         }
 
-        // attaques normales au sol 
-        else if (attackA) {
+        else if (keysPressed.contains(KeyCode.A)) {
             startAttack("punch");
         }
 
-        else if (attackE) {
+        else if (keysPressed.contains(KeyCode.E)) {
             startAttack("kick");
         }
 
-        super.update();
-    }
-
+        super.update(); 
+ 
+      }
     public String getSpritePath() {
         return spritePath;
     } 
@@ -115,6 +157,4 @@ public class Player extends Character {
     public AnimationManager getAnimations() {
         return animations;
     }
-   
-
 }

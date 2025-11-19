@@ -1,9 +1,12 @@
 /home/aya/epitech/T-JAV-501-STG_11/src/main/java/com/game/sound/Sound.java
 /home/aya/epitech/T-JAV-501-STG_11/src/main/java/com/game/test/GameTestMain.java
 /home/aya/epitech/T-JAV-501-STG_11/src/main/java/com/game/model/AnimationManager.java
+/home/aya/epitech/T-JAV-501-STG_11/src/main/java/com/game/view/Fightview.java
 /home/aya/epitech/T-JAV-501-STG_11/src/main/java/com/game/model/AnimConfig.java
 /home/aya/epitech/T-JAV-501-STG_11/src/main/java/com/game/model/MapType.java
 /home/aya/epitech/T-JAV-501-STG_11/src/main/java/com/game/main/Main.java
+/home/aya/epitech/T-JAV-501-STG_11/src/main/java/com/game/core/ScreeenManager.java
+/home/aya/epitech/T-JAV-501-STG_11/src/main/java/com/game/view/BotView.java
 /home/aya/epitech/T-JAV-501-STG_11/src/main/java/com/game/model/Attack.java
 /home/aya/epitech/T-JAV-501-STG_11/src/main/java/com/game/model/Character.java
 /home/aya/epitech/T-JAV-501-STG_11/src/main/java/com/game/core/Fight.java

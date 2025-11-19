@@ -18,7 +18,7 @@ public class GameTestMain extends Application {
     public void start(Stage stage) {
 
         
-        String sprite = "Sakura";  
+        String sprite = "Ryu";  
 
         // Le player utilise le sprite choisi
         Player player = new Player(Name.Aya, 100, 200, 0, sprite);

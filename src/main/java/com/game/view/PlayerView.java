@@ -121,7 +121,7 @@ public class PlayerView {
         boolean facingLeft = player.getmoveleft();
 
         if (!facingLeft) {
-            gc.drawImage(currentAnim.sheet, sx, sy,
+            gc.drawImage(currentAnim.sheet, sx, sy, 
                     currentAnim.frameWidth, currentAnim.frameHeight,
                     drawX, drawY, w, h);
         } else {
