@@ -41,7 +41,7 @@ public class Fightview {
         this.playerView = new PlayerView(player);
         this.botView = new BotView(bot);
 
-        this.background = new Image("/image/Fightplace.png");
+        this.background = new Image("image/Fightplace.png");
 
         this.canvas = new Canvas(800, 600);
         this.gc = canvas.getGraphicsContext2D();

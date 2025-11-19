@@ -5,6 +5,7 @@ import com.game.model.Name;
 import com.game.model.Player;
 import com.game.view.Fightview;
 
+import javafx.animation.AnimationTimer;
 import javafx.scene.Scene;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
@@ -22,11 +23,30 @@ public class GameManager {
     protected Bot bot;
     protected Fightview fightview;
 
+
     // constructeur 
     public GameManager(Stage stage, Scene mainScene, StackPane root) {
     this.stage = stage;
     this.mainScene = mainScene;
     this.root = root;
+
+    // --- Exemple de loop simple après l'initialisation ---
+    AnimationTimer gameLoop = new AnimationTimer() {
+        @Override
+        public void handle(long now) {
+            if (player != null && bot != null && fightview != null) {
+                player.update();
+                bot.update();
+                fightview.render();
+
+                if (player.getHealth() <= 0 || bot.getHealth() <= 0) {
+                    stop();
+                    fightview.showWinner(player.getHealth() > 0 ? "Player" : "Bot");
+                }
+            }
+        }
+    };
+    gameLoop.start();
     }
 
     /**
@@ -51,14 +71,14 @@ public class GameManager {
             
         // Vider le root et afficher FightView
         root.getChildren().clear();
-        root.getChildren().add(fightview); // ou directement fightView s’il est un Node
+        root.getChildren().add(fightview.getCanvas()); // ou directement fightView s’il est un Node
 
         // Démarrer le combat
         currentFight.startfight();
     }
-
-
+    
         // Ici, plus tard : afficher la vraie FightView
         // fightView = new FightView(root, fight);
         // fightView.show();
+
     }

@@ -36,21 +36,26 @@ public class Player extends Character {
         int health = 100;
         int startX = 100;
         float startY = 0;
-        String spritePath = "/sprites/default/";
+        String spritePath = "/default/";
 
         switch (name) {
             case Aya -> {
                 health = 100;
-                spritePath = "/sprites/hero/";
+                spritePath = "Ryu/anim.json";
             }
             case Buket -> {
                 health = 100;
-                spritePath = "/sprites/ninja/";
+                spritePath = "Sakura/anim.json";
+            }
+            case Dims -> {
+                health = 100;
+                spritePath = "Terry/anim.json";
             }
             case Theo -> {
                 health = 100;
-                spritePath = "/sprites/warrior/";
+                spritePath = "Chunli/anim.json";
             }
+
             default -> {
             }
         }
