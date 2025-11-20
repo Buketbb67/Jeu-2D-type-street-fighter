@@ -83,14 +83,14 @@ public class Fightview {
     private void drawHealthBar() {
         // Joueur
         gc.setFill(Color.BLUE);
-        gc.fillRect(50, 20, player.getHealth() * 2, 20);
+        gc.fillRect(50, 20, player.getHealth() * 4, 20);
         gc.setFill(Color.WHITE);
         gc.setFont(Font.font(18));
         gc.fillText("PLAYER " + player.getHealth(), 50, 60);
 
         // Bot
         gc.setFill(Color.BLUE);
-        gc.fillRect(800 - 50 - bot.getHealth() * 2, 20, bot.getHealth() * 2, 20);
+        gc.fillRect(800 - 50 - bot.getHealth() * 4, 20, bot.getHealth() * 2, 20);
         gc.setFill(Color.WHITE);
         gc.fillText("BOT " + bot.getHealth(), 800 - 150, 60);
     }

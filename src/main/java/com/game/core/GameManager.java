@@ -63,6 +63,7 @@ public class GameManager {
         player = new Player(selectedCharacter);
         bot = new Bot(Name.Buket, 100, 1000, 0, player); // bot par défaut pour l'instant
 
+        
          // Créer Fightview
         fightview = new Fightview(player, bot); // root est le StackPane où afficher le combat
         
