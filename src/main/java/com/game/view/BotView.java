@@ -5,6 +5,7 @@ import com.game.model.AnimationManager;
 import com.game.model.Bot;
 
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.image.Image;
 
 public class BotView {
 
@@ -14,6 +15,7 @@ public class BotView {
     private Animation currentAnim;
     private int frame = 0;
     private long last = 0;
+private Image currentFrame;
 
     private final double scale = 1.5;
 
@@ -28,6 +30,15 @@ public class BotView {
         this.animations = new AnimationManager(bot.getSpritePath());
         this.currentAnim = animations.idle;
     }
+
+
+
+
+public Image getCurrentFrame() {
+    return currentFrame;
+}
+
+
 
     // Change d'animation
     private void setAnim(Animation anim) {
