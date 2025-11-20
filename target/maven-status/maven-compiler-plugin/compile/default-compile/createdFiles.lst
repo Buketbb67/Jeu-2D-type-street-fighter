@@ -27,6 +27,6 @@ com/game/core/ScreeenManager.class
 com/game/test/GameTestMain$1.class
 com/game/model/Bot.class
 com/game/view/Fightview.class
-com/game/model/Skin.class
 com/game/menu/Menu.class
+com/game/model/Skin.class
 com/game/menu/Menu$2.class

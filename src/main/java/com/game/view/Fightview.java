@@ -41,18 +41,18 @@ public class Fightview {
 
         // Chargement du background
        try {
-    this.background = new Image(getClass().getResourceAsStream("/image/Fightplace.png"));
+    this.background = new Image(getClass().getResourceAsStream("/image/Fight.png"));
     if (this.background.isError()) {
         System.out.println("ERREUR image : " + this.background.getException());
     } else {
         System.out.println("Background chargé : " + this.background.getWidth() + "x" + this.background.getHeight());
     }
 } catch (Exception e) {
-    System.out.println("Fichier introuvable : /image/Fightplace.png");
+    System.out.println("Fichier introuvable : /image/Fight.png");
 }
 
 
-        this.canvas = new Canvas(800, 600);
+        this.canvas = new Canvas(1900, 1080);
         this.gc = canvas.getGraphicsContext2D();
     }
 
