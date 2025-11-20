@@ -1,4 +1,5 @@
 package com.game.core;
+
 import com.game.menu.Menu;
 import com.game.model.Bot;
 import com.game.model.Player;
@@ -11,7 +12,7 @@ import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 
 public class Fight {
-    
+
     protected Fightview fightView; 
     protected Player player; 
     protected Bot bot; 
@@ -20,34 +21,41 @@ public class Fight {
     protected StackPane root;
     protected Scene mainScene;
 
+    protected ScreenManager screenManager;
+    protected Menu menu;
+
     protected boolean startedFight = false; 
     protected final long COUNTDOWN_DURATION = 3000; // 3 sec
     protected long countdownStart;
     protected AnimationTimer gameLoop; 
 
+    // -------------------------
     // Constructor
-    public Fight(Player player, Bot bot, Fightview fightView, Stage stage, StackPane root, Scene mainScene){
+    // -------------------------
+    public Fight(Player player, Bot bot, Fightview fightView, Stage stage, StackPane root, Scene mainScene,
+                 ScreenManager screenManager, Menu menu) {
         this.player = player;
-        this.bot = bot; 
-        this.fightView = fightView; 
+        this.bot = bot;
+        this.fightView = fightView;
 
         this.stage = stage;
         this.root = root;
         this.mainScene = mainScene;
+
+        this.screenManager = screenManager;
+        this.menu = menu;
     }
 
-
-    // ----------------------------------------------------------
-    // --------------------- START FIGHT -------------------------
-    // ----------------------------------------------------------
-    public void startfight(){
-
+    // -------------------------
+    // Start fight
+    // -------------------------
+    public void startFight() {
         countdownStart = System.currentTimeMillis();
-        startedFight = false; 
+        startedFight = false;
 
-        gameLoop = new AnimationTimer(){
+        gameLoop = new AnimationTimer() {
             @Override
-            public void handle(long now){
+            public void handle(long now) {
                 runGameLoop();
             }
         };
@@ -55,86 +63,68 @@ public class Fight {
         gameLoop.start();
     }
 
-
-    // ----------------------------------------------------------
-    // --------------------- GAME LOOP ---------------------------
-    // ----------------------------------------------------------
+    // -------------------------
+    // Game loop
+    // -------------------------
     private void runGameLoop() {
-
         if (!startedFight) {
             handleCountdown();
             return;
         }
 
         if (!fightIsOver()) {
-            update();          
-            fightView.render();  
+            update();
+            fightView.render();
         } else {
             endFight();
         }
     }
 
-
-    // ----------------------------------------------------------
-    // --------------------- COUNTDOWN ---------------------------
-    // ----------------------------------------------------------
+    // -------------------------
+    // Countdown
+    // -------------------------
     private void handleCountdown() {
-
         long now = System.currentTimeMillis();
         long elapsed = now - countdownStart;
 
         if (elapsed < COUNTDOWN_DURATION) {
             int secondsLeft = 3 - (int)(elapsed / 1000);
             fightView.showCountdown(secondsLeft);
-        } 
-        else {
+        } else {
             startedFight = true;
             fightView.showFightStart();
             System.out.println("FIGHT !");
         }
     }
 
-
-    // ----------------------------------------------------------
-    // ----------------------- UPDATE ----------------------------
-    // ----------------------------------------------------------
+    // -------------------------
+    // Update characters
+    // -------------------------
     public void update() {
-
-        // Update characters
         player.update();
         bot.update();
 
-        // Player hit / Bot hurt
         Rectangle2D playerHitbox = player.getHitbox();
         Rectangle2D botHurtbox = bot.getHurtbox();
 
-        // Bot hit / Player hurt
         Rectangle2D botHitbox = bot.getHitbox();
         Rectangle2D playerHurtbox = player.getHurtbox();
 
-        // ************ PLAYER → BOT ************
-        if (playerHitbox != null && botHurtbox != null) {
-            if (playerHitbox.intersects(botHurtbox)) {
-
-                if (!player.hasAlreadyHit) {
-                    bot.damage((int) player.getAttack().getDamage());
-                    player.hasAlreadyHit = true;
-
-                    System.out.println("BOT prend un coup ! Il reste : " + bot.getHealth());
-                }
+        // PLAYER → BOT
+        if (playerHitbox != null && botHurtbox != null && playerHitbox.intersects(botHurtbox)) {
+            if (!player.hasAlreadyHit) {
+                bot.damage((int) player.getAttack().getDamage());
+                player.hasAlreadyHit = true;
+                System.out.println("BOT prend un coup ! Il reste : " + bot.getHealth());
             }
         }
 
-        // ************ BOT → PLAYER ************
-        if (botHitbox != null && playerHurtbox != null) {
-            if (botHitbox.intersects(playerHurtbox)) {
-
-                if (!bot.hasAlreadyHit) {
-                    player.damage((int) bot.getAttack().getDamage());
-                    bot.hasAlreadyHit = true;
-
-                    System.out.println("PLAYER prend un coup ! Il reste : " + player.getHealth());
-                }
+        // BOT → PLAYER
+        if (botHitbox != null && playerHurtbox != null && botHitbox.intersects(playerHurtbox)) {
+            if (!bot.hasAlreadyHit) {
+                player.damage((int) bot.getAttack().getDamage());
+                bot.hasAlreadyHit = true;
+                System.out.println("PLAYER prend un coup ! Il reste : " + player.getHealth());
             }
         }
 
@@ -143,57 +133,55 @@ public class Fight {
         if (!bot.attackIsActive()) bot.hasAlreadyHit = false;
     }
 
-
-    // ----------------------------------------------------------
-    // --------------------- END FIGHT ---------------------------
-    // ----------------------------------------------------------
-    public void endFight(){
-        
+    // -------------------------
+    // End fight
+    // -------------------------
+    public void endFight() {
         gameLoop.stop();
 
-        if (player.getHealth() <= 0) { 
-            fightView.showWinner("BOT"); 
-        }
-        else if (bot.getHealth() <= 0) {
+        if (player.getHealth() <= 0) {
+            fightView.showWinner("BOT");
+        } else if (bot.getHealth() <= 0) {
             fightView.showWinner("PLAYER");
         }
     }
 
+    // -------------------------
+    // Fight over ?
+    // -------------------------
     public boolean fightIsOver() {
         return player.getHealth() <= 0 || bot.getHealth() <= 0;
     }
 
-
-    // ----------------------------------------------------------
-    // ----------------------- REPLAY ----------------------------
-    // ----------------------------------------------------------
+    // -------------------------
+    // Replay fight
+    // -------------------------
     public void replay() {
-
-        player.setHealth(100); //ajouter les setters dans char
+        player.setHealth(100);
         bot.setHealth(100);
 
         player.setX(100);
-        bot.setX(100);;
+        bot.setX(600);
 
         startedFight = false;
-
-        startfight();
+        startFight();
     }
 
-
-    // ----------------------------------------------------------
-    // ----------------------- MENU ------------------------------
-    // ----------------------------------------------------------
-    public void goBackMenu(){
-        Menu.showMenu(stage, root, mainScene);
-        stage.setScene(mainScene);
+    // -------------------------
+    // Back to menu
+    // -------------------------
+    public void goBackMenu() {
+        gameLoop.stop();
+        if (screenManager != null && menu != null) {
+            screenManager.showMenu(); // Affiche le menu via ScreenManager
+            stage.setScene(mainScene);
+        }
     }
 
-
-    // ----------------------------------------------------------
-    // ------------------------ QUIT -----------------------------
-    // ----------------------------------------------------------
-    public void quitGame(){
+    // -------------------------
+    // Quit game
+    // -------------------------
+    public void quitGame() {
         System.exit(0);
     }
 }

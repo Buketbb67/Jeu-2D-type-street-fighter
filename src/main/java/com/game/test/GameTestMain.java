@@ -21,7 +21,7 @@ public class GameTestMain extends Application {
         String sprite = "Ryu";  
 
         // Le player utilise le sprite choisi
-        Player player = new Player(Name.Aya, 100, 200, 0, sprite);
+        Player player = new Player(Name.Aya);
 
         // La vue va charger anim.json automatiquement
         PlayerView view = new PlayerView(player);

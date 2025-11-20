@@ -12,80 +12,47 @@ import javafx.stage.Stage;
 
 public class GameManager {
 
-    protected StackPane root; // Conteneur principal (servira a afficher la vue du combat)
-    protected Object selectedCharacter; // personnage sélectionné par le joueur
-    
-    protected Fight currentFight; // instance pour logique de combat 
-    protected Stage stage; 
-    protected Scene mainScene; 
+    private Player player;
+    private Bot bot;
+    private Fightview fightview;
 
-    protected Player player; 
-    protected Bot bot;
-    protected Fightview fightview;
+    private final Stage stage;
+    private final Scene scene;
+    private final StackPane root;
 
+    public GameManager(Stage stage, Scene scene, StackPane root) {
+        this.stage = stage;
+        this.scene = scene;
+        this.root = root;
+    }
 
-    // constructeur 
-    public GameManager(Stage stage, Scene mainScene, StackPane root) {
-    this.stage = stage;
-    this.mainScene = mainScene;
-    this.root = root;
+    public void startGame(Name selectedCharacter) {
 
-    // --- Exemple de loop simple après l'initialisation ---
-    AnimationTimer gameLoop = new AnimationTimer() {
-        @Override
-        public void handle(long now) {
-            if (player != null && bot != null && fightview != null) {
-                player.update();
+        player = new Player(selectedCharacter);
+        bot = new Bot(Name.Buket, 100, 500, 0, player);
+
+        fightview = new Fightview(player, bot);
+
+        root.getChildren().clear();
+        root.getChildren().add(fightview.getCanvas());
+
+        AnimationTimer loop = new AnimationTimer() {
+            @Override
+            public void handle(long now) {
+                player.updatePlayer();
                 bot.update();
+                fightview.update(now);
                 fightview.render();
 
                 if (player.getHealth() <= 0 || bot.getHealth() <= 0) {
                     stop();
-                    fightview.showWinner(player.getHealth() > 0 ? "Player" : "Bot");
+                    fightview.showWinner(
+                            player.getHealth() > 0 ? "PLAYER" : "BOT"
+                    );
                 }
             }
-        }
-    };
-    gameLoop.start();
+        };
+
+        loop.start();
     }
-
-    /**
-     * Démarre une partie avec le personnage sélectionné.
-     * 
-     * @param selectedCharacter le personnage choisi
-     */
-    public void startGame(Object selectedCharacter) {
-    
-        this.selectedCharacter = selectedCharacter;
-        System.out.println("GameManager : démarrage de la partie avec le personnage : " + selectedCharacter);
-        
-        // création player et bot 
-        player = new Player(selectedCharacter);
-        bot = new Bot(Name.Buket, 100, 1000, 0, player); // bot par défaut pour l'instant
-
-         // Créer Fightview
-        fightview = new Fightview(player, bot); // root est le StackPane où afficher le combat
-        
-        // initialiser la logique de combat 
-        currentFight = new Fight(player, bot, fightview, stage, root, mainScene);
-            
-        // Vider le root et afficher FightView
-        root.getChildren().clear();
-        root.getChildren().add(fightview.getCanvas()); // ou directement fightView s’il est un Node
-
-        // Démarrer le combat
-        currentFight.startfight();
-    }
-    
-        // Ici, plus tard : afficher la vraie FightView
-        // fightView = new FightView(root, fight);
-        // fightView.show();
-
-
-    public void handle(long now) {
-        fightview.update(now);  // met à jour les frames
-        fightview.render();     // redessine
-    }
-
-
-    }
+}
