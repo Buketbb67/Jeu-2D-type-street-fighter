@@ -4,24 +4,21 @@ import com.game.model.Animation;
 import com.game.model.AnimationManager;
 import com.game.model.Player;
 
+import javafx.geometry.Rectangle2D;
 import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.image.Image;
-import javafx.scene.image.WritableImage;
 
-/**
- * Classe responsable d'afficher un joueur à l'écran avec ses animations.
- */
 public class PlayerView {
 
-    private final Player player;                  // Le joueur associé
-    private final AnimationManager animations;    // Gestionnaire d'animations
-    private Animation currentAnim;                // Animation actuelle
-    private int frame = 0;                         // Frame actuelle
-    private long last = 0;                         // Temps de la dernière frame
-    private final double scale = 5;                // Échelle par défaut
-    private Image currentFrame;                    // Image de la frame actuelle
+    private final Player player;
+    private final AnimationManager animations;
 
-    // Durée des animations en nanosecondes
+    private Animation currentAnim;
+    private int frame = 0;
+    private long last = 0;
+
+    private final double scale = 5;
+
+    // Durées des animations en nanosecondes
     private final long ATTACK_FRAME_TIME = 120_000_000;
     private final long MOVE_STEP_INTERVAL = 260_000_000;
     private final long IDLE_FRAME_TIME = 300_000_000;
@@ -29,13 +26,11 @@ public class PlayerView {
 
     public PlayerView(Player player) {
         this.player = player;
-        this.animations = player.getAnimations();
+        this.animations = new AnimationManager(player.getSpritePath());
         this.currentAnim = animations.idle;
     }
 
-    // ----------------------
-    // Choix et gestion animations
-    // ----------------------
+    // Change d'animation si nécessaire
     private void setAnim(Animation anim) {
         if (currentAnim != anim && anim != null) {
             currentAnim = anim;
@@ -44,7 +39,18 @@ public class PlayerView {
         }
     }
 
+    // Retourne la durée d'une animation
+    private long getAnimDuration(Animation anim) {
+        if (anim == animations.punch || anim == animations.heightPunch || anim == animations.heightKick)
+            return ATTACK_FRAME_TIME;
+        if (anim == animations.move) return MOVE_STEP_INTERVAL;
+        if (anim == animations.jump) return JUMP_FRAME_TIME;
+        return IDLE_FRAME_TIME;
+    }
+
+    // Choix de l'animation selon l'état du joueur
     private void chooseAnimation() {
+
         if (player.getisjumping() && player.isAttacking()) {
             switch (player.getAttack().getType()) {
                 case "heightpunch" -> setAnim(animations.heightPunch);
@@ -52,10 +58,12 @@ public class PlayerView {
             }
             return;
         }
+
         if (player.getisjumping()) {
             setAnim(animations.jump);
             return;
         }
+
         if (player.isAttacking()) {
             switch (player.getAttack().getType()) {
                 case "punch" -> setAnim(animations.punch);
@@ -65,26 +73,22 @@ public class PlayerView {
             }
             return;
         }
-        if (player.isMoving()) setAnim(animations.move);
-        else setAnim(animations.idle);
+
+        if (player.isMoving()) {
+            setAnim(animations.move);
+            return;
+        }
+
+        setAnim(animations.idle);
     }
 
-    private long getAnimDuration(Animation anim) {
-        if (anim == animations.punch || anim == animations.heightPunch || anim == animations.heightKick)
-            return ATTACK_FRAME_TIME;
-        if (anim == animations.move) return MOVE_STEP_INTERVAL;
-        if (anim == animations.jump) return JUMP_FRAME_TIME;
-        return IDLE_FRAME_TIME;
-    }
-
-    // ----------------------
-    // Mise à jour de la frame
-    // ----------------------
+    // Met à jour la frame selon le temps
     public void update(long now) {
         chooseAnimation();
 
         long duration = getAnimDuration(currentAnim);
         if (currentAnim == animations.move) {
+            // Avance lentement pour le déplacement
             if (now - last > MOVE_STEP_INTERVAL) {
                 frame = (frame + 1) % currentAnim.framecount;
                 last = now;
@@ -93,50 +97,81 @@ public class PlayerView {
             frame = (frame + 1) % currentAnim.framecount;
             last = now;
         }
-
-        // Met à jour l'image actuelle
-        if (currentAnim != null && currentAnim.sheet != null) {
-            currentFrame = new WritableImage(
-                    currentAnim.sheet.getPixelReader(),
-                    currentAnim.getSX(frame),
-                    currentAnim.getSY(frame),
-                    currentAnim.frameWidth,
-                    currentAnim.frameHeight
-            );
-        }
     }
 
-    // ----------------------
     // Dessine le joueur sur le canvas
-    // ----------------------
     public void render(GraphicsContext gc, double groundY) {
-        renderAt(gc, groundY, player.getX(), scale);
-    }
+        if (currentAnim == null || currentAnim.sheet == null) return;
 
-    /**
-     * Dessine le joueur à une position spécifique et avec une échelle personnalisée.
-     * Utile pour les aperçus dans le menu.
-     */
-   
-    public void renderAt(GraphicsContext gc, double groundY, double centerX, double scale) {
-        if (currentFrame == null) return;
+        int sx = currentAnim.getSX(frame);
+        int sy = currentAnim.getSY(frame);
 
         double drawWidth = currentAnim.frameWidth * scale;
         double drawHeight = currentAnim.frameHeight * scale;
-        double drawX = centerX - drawWidth / 2; // centrer le personnage
+
+        double drawX = player.getX();
         double drawY = groundY - drawHeight - player.getY() * scale;
 
         boolean facingLeft = player.getmoveleft();
 
         if (!facingLeft) {
-            gc.drawImage(currentFrame, drawX, drawY, drawWidth, drawHeight);
+            gc.drawImage(currentAnim.sheet, sx, sy, currentAnim.frameWidth, currentAnim.frameHeight,
+                    drawX, drawY, drawWidth, drawHeight);
         } else {
-            gc.save();
-            gc.translate(drawX + drawWidth, drawY);
-            gc.scale(-1, 1);
-            gc.drawImage(currentFrame, 0, 0, drawWidth, drawHeight);
-            gc.restore();
+            gc.drawImage(currentAnim.sheet, sx + currentAnim.frameWidth, sy,
+                    -currentAnim.frameWidth, currentAnim.frameHeight,
+                    drawX, drawY, drawWidth, drawHeight);
         }
     }
+        // Permet d'afficher un personnage à une position précise (utilisé dans le Menu)
+    public void renderAt(GraphicsContext gc, double groundY, double centerX, double scaleOverride) {
+        if (currentAnim == null || currentAnim.sheet == null) return;
+
+        int sx = currentAnim.getSX(frame);
+        int sy = currentAnim.getSY(frame);
+
+        double drawWidth = currentAnim.frameWidth * scaleOverride;
+        double drawHeight = currentAnim.frameHeight * scaleOverride;
+
+        // Position centrée horizontalement
+        double drawX = centerX - drawWidth / 2.0;
+        double drawY = groundY - drawHeight;
+
+        boolean facingLeft = player.getmoveleft();
+
+        if (!facingLeft) {
+            gc.drawImage(currentAnim.sheet, sx, sy,
+                    currentAnim.frameWidth, currentAnim.frameHeight,
+                    drawX, drawY, drawWidth, drawHeight);
+        } else {
+            gc.drawImage(currentAnim.sheet, sx + currentAnim.frameWidth, sy,
+                    -currentAnim.frameWidth, currentAnim.frameHeight,
+                    drawX, drawY, drawWidth, drawHeight);
+        }
+    }
+
+    public Rectangle2D getHurtboxOnScreen(double groundY) {
+    if (currentAnim == null) return null;
+
+    double drawWidth = currentAnim.frameWidth * scale;
+    double drawHeight = currentAnim.frameHeight * scale;
+
+    double drawX = player.getX();
+    double drawY = groundY - drawHeight - player.getY() * scale;
+
+    // Hurtbox = toute la largeur du personnage, hauteur = tout le sprite
+    return new Rectangle2D(drawX, drawY, drawWidth, drawHeight);
+}
+
+
+public Rectangle2D getHitboxOnScreen(double groundY) {
+    double width = 20 * scale;
+    double height = 50 * scale;
+    double x = player.getX();
+    double y = groundY - height - player.getY() * scale;
+    return new Rectangle2D(x, y, width, height);
+}
+
+
 
 }

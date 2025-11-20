@@ -4,8 +4,8 @@ import com.game.model.Animation;
 import com.game.model.AnimationManager;
 import com.game.model.Bot;
 
+import javafx.geometry.Rectangle2D;
 import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.image.Image;
 
 public class BotView {
 
@@ -15,9 +15,8 @@ public class BotView {
     private Animation currentAnim;
     private int frame = 0;
     private long last = 0;
-private Image currentFrame;
 
-    private final double scale = 1.5;
+    private final double scale = 5;
 
     // Durées des animations
     private final long ATTACK_FRAME_TIME = 120_000_000;
@@ -30,15 +29,6 @@ private Image currentFrame;
         this.animations = new AnimationManager(bot.getSpritePath());
         this.currentAnim = animations.idle;
     }
-
-
-
-
-public Image getCurrentFrame() {
-    return currentFrame;
-}
-
-
 
     // Change d'animation
     private void setAnim(Animation anim) {
@@ -127,5 +117,27 @@ public Image getCurrentFrame() {
                     drawX, drawY, drawWidth, drawHeight);
         }
     }
+
+    public Rectangle2D getHurtboxOnScreen(double groundY) {
+    if (currentAnim == null) return null;
+
+    double drawWidth = currentAnim.frameWidth * scale;
+    double drawHeight = currentAnim.frameHeight * scale;
+
+    double drawX = bot.getX();
+    double drawY = groundY - drawHeight - bot.getY() * scale;
+
+    return new Rectangle2D(drawX, drawY, drawWidth, drawHeight);
+}
+
+
+public Rectangle2D getHitboxOnScreen(double groundY) {
+    double width = 20 * scale;
+    double height = 50 * scale;
+    double x = bot.getX();
+    double y = groundY - height - bot.getY() * scale;
+    return new Rectangle2D(x, y, width, height);
+}
+
 
 }
