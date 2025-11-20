@@ -9,21 +9,17 @@ import com.google.gson.reflect.TypeToken;
 
 public class AnimationManager {
 
-    // Animations du personnage
     public Animation idle, jump, move, punch, kick, heightPunch, heightKick;
 
-    // Dossier du personnage
     private final String baseFolder;
 
     public AnimationManager(String base) {
-        this.baseFolder = "/" + base + "/";
+        this.baseFolder = "/" + base + "/"; // racine du classpath
         loadFromJson(baseFolder + "anim.json");
     }
 
-    // Lecture et traduction du JSON
     private void loadFromJson(String path) {
-        try {
-            InputStream is = getClass().getResourceAsStream(path);
+        try (InputStream is = getClass().getResourceAsStream(path)) {
             if (is == null) {
                 System.err.println("Fichier JSON introuvable : " + path);
                 return;
@@ -32,10 +28,8 @@ public class AnimationManager {
             String json = new String(is.readAllBytes(), StandardCharsets.UTF_8);
             Gson gson = new Gson();
 
-            Map<String, AnimConfig> map =
-                    gson.fromJson(json, new TypeToken<Map<String, AnimConfig>>(){}.getType());
+            Map<String, AnimConfig> map = gson.fromJson(json, new TypeToken<Map<String, AnimConfig>>(){}.getType());
 
-            // Chargement des animations définies dans le JSON
             idle        = make(map.get("idle"));
             jump        = make(map.get("jump"));
             move        = make(map.get("move"));
@@ -49,19 +43,19 @@ public class AnimationManager {
         }
     }
 
-    // Création d'une animation liée au dossier du perso
     private Animation make(AnimConfig cfg) {
         if (cfg == null) {
             System.err.println("Animation manquante dans le JSON");
             return null;
         }
 
-        // Construit le bon chemin : "/Sakura/kick.png"
-        return new Animation(
-                baseFolder + cfg.sheet,
-                cfg.cols,
-                cfg.rows,
-                cfg.duration
-        );
+        // Crée l'animation depuis le classpath
+        InputStream sheetStream = getClass().getResourceAsStream(baseFolder + cfg.sheet);
+        if (sheetStream == null) {
+            System.err.println("Image introuvable : " + baseFolder + cfg.sheet);
+            return null;
+        }
+
+        return new Animation(sheetStream, cfg.cols, cfg.rows, cfg.duration);
     }
 }

@@ -3,9 +3,9 @@ package com.game.menu;
 import com.game.main.Main;
 import com.game.model.Bot;
 import com.game.model.Fight;
-import com.game.model.Fightview;
 import com.game.model.Name;
 import com.game.model.Player;
+import com.game.view.Fightview;
 import com.game.view.PlayerView;
 
 import javafx.animation.AnimationTimer;

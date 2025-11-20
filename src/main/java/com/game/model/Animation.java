@@ -14,8 +14,9 @@ public class Animation {
     public int framecount;
     public long frameDuration;
 
-    public Animation(String path, int columns, int rows, long frameDuration) {
-        this.sheet = new Image(getClass().getResourceAsStream(path));
+    // Nouveau constructeur : prend InputStream
+    public Animation(InputStream stream, int columns, int rows, long frameDuration) {
+        this.sheet = new Image(stream);
 
         this.columns = columns;
         this.rows = rows;
@@ -34,6 +35,4 @@ public class Animation {
     public int getSY(int frame) {
         return (frame / columns) * frameHeight;
     }
-
 }
-
