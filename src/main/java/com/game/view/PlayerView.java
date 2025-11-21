@@ -173,5 +173,4 @@ public Rectangle2D getHitboxOnScreen(double groundY) {
 }
 
 
-
 }

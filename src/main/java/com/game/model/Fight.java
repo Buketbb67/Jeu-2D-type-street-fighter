@@ -2,7 +2,6 @@ package com.game.model;
 
 import com.game.menu.Menu;
 import com.game.view.Fightview;
-import com.game.model.Player;
 
 import javafx.animation.AnimationTimer;
 import javafx.geometry.Rectangle2D;
@@ -184,7 +183,8 @@ public class Fight {
     // ----------------------- MENU ------------------------------
     // ----------------------------------------------------------
     public void goBackMenu(){
-        Menu.showMenu();
+        Menu.showMenu(stage, root, mainScene);
+
         stage.setScene(mainScene);
     }
 
