@@ -259,10 +259,16 @@ public class ScreeenManager {
 
    
     // ÉCRAN DE VICTOIRE
-   
+    
     public void showWinnerScreen(String winner) {
-        clearScreen();
+      
+        // --- Overlay semi-transparent ---
 
+        StackPane overlay = new StackPane();
+        overlay.setPrefSize(root.getWidth(), root.getHeight());
+        overlay.setStyle("-fx-background-color: rgba(0,0,0,0.5);"); // semi-transparent
+
+        // --- Background (optionnel si tu veux ton image) ---
         Image bgImg = Main.loadImage("/image/Background.png");
         if (bgImg != null) {
             ImageView bgIv = new ImageView(bgImg);
@@ -270,18 +276,26 @@ public class ScreeenManager {
             bgIv.setFitWidth(1900);
             bgIv.setFitHeight(1080);
             bgIv.setMouseTransparent(true);
-            root.getChildren().add(bgIv);
+            overlay.getChildren().add(bgIv);
         }
 
+        // --- Label du gagnant ---
         Label winnerLabel = new Label(winner + " WINS!");
         winnerLabel.setFont(new Font("Arial", 80));
-        winnerLabel.setTextFill(Color.BLACK);
-        root.getChildren().add(winnerLabel);
-
+        winnerLabel.setTextFill(Color.WHITE);
+        overlay.getChildren().add(winnerLabel);
         StackPane.setAlignment(winnerLabel, Pos.CENTER);
 
+        // --- Ajouter overlay sur le root ---
+        root.getChildren().add(overlay);
+
+        // --- Pause de 3 secondes avant retour au menu ---
         PauseTransition pause = new PauseTransition(Duration.seconds(3));
-        pause.setOnFinished(e -> showMenu());
+        pause.setOnFinished(e -> {
+            root.getChildren().remove(overlay); // enlever l'overlay
+            showMenu(); // retourner au menu
+        });
         pause.play();
-    }
+}
+
 }

@@ -1,19 +1,31 @@
 package com.game.model;
 
+import com.game.core.ScreeenManager;
+import com.game.main.Main;
 import com.game.menu.Menu;
 import com.game.view.Fightview;
 
 import javafx.animation.AnimationTimer;
+import javafx.animation.PauseTransition;
+import javafx.geometry.Pos;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Scene;
+import javafx.scene.control.Label;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
+import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 
 public class Fight {
     
     protected Fightview fightView; 
     protected Player player; 
+    protected Player player2;
     protected Bot bot; 
+    protected ScreeenManager screenManager;
 
     protected Stage stage;
     protected StackPane root;
@@ -24,174 +36,240 @@ public class Fight {
     protected long countdownStart;
     protected AnimationTimer gameLoop; 
 
-    // Constructor
+    private boolean fightEnded = false; // pour afficher le gagnant une seule fois
+
+    // --------------------- CONSTRUCTEURS ----------------------
     public Fight(Player player, Bot bot, Fightview fightView, Stage stage, StackPane root, Scene mainScene){
         this.player = player;
         this.bot = bot; 
         this.fightView = fightView; 
-
         this.stage = stage;
         this.root = root;
         this.mainScene = mainScene;
     }
 
+    public Fight(Player player, Player player2, Fightview fightView, Stage stage, StackPane root, Scene mainScene){
+        this.player = player;
+        this.player2 = player2;
+        this.fightView = fightView;
+        this.stage = stage;
+        this.root = root;
+        this.mainScene = mainScene;
+    }
 
-    // ----------------------------------------------------------
-    // --------------------- START FIGHT -------------------------
-    // ----------------------------------------------------------
+    // --------------------- START FIGHT ------------------------
     public void startfight(){
-
         countdownStart = System.currentTimeMillis();
-        startedFight = false; 
+        startedFight = false;
+        fightEnded = false;
 
         gameLoop = new AnimationTimer(){
             @Override
             public void handle(long now){
-                runGameLoop();
+                runGameLoop(now);
             }
         };
 
         gameLoop.start();
     }
 
-
-    // ----------------------------------------------------------
-    // --------------------- GAME LOOP ---------------------------
-    // ----------------------------------------------------------
-    private void runGameLoop() {
-
+    // --------------------- GAME LOOP --------------------------
+    private void runGameLoop(long now) {
         if (!startedFight) {
             handleCountdown();
+            fightView.render();
             return;
         }
 
+        // --- LOGIQUE DE COMBAT ---
         if (!fightIsOver()) {
-            update();          
-            fightView.render();  
+            update(); // déjà met à jour player, bot et player2
         } else {
-            endFight();
+            if (!fightEnded) {
+                endFight(); // afficher gagnant une seule fois
+                fightEnded = true;
+            }
+        }
+
+        // --- TOUJOURS mettre à jour les animations des vues ---
+        fightView.update(now);
+
+        // --- RENDER ---
+        fightView.render();
+}
+
+
+    // --------------------- COUNTDOWN ---------------------------
+    private void handleCountdown() {
+        long now = System.currentTimeMillis();
+        long elapsed = now - countdownStart;
+
+        if (elapsed < COUNTDOWN_DURATION) {
+            int secondsLeft = 3 - (int)(elapsed / 1000);
+            fightView.showCountdown(secondsLeft);
+        } 
+        else {
+            startedFight = true;
+            fightView.showFightStart();
+            System.out.println("FIGHT !");
         }
     }
 
-
-    // ----------------------------------------------------------
-    // --------------------- COUNTDOWN ---------------------------
-    // ----------------------------------------------------------
- private void handleCountdown() {
-    long now = System.currentTimeMillis();
-    long elapsed = now - countdownStart;
-
-    int secondsLeft = 3 - (int)(elapsed / 1000); // 3 → 2 → 1
-
-    if (secondsLeft > 0) {
-        fightView.showCountdown(secondsLeft);
-    } else {
-        // efface le dernier "1" avant FIGHT
-        fightView.showCountdown(null);
-        startedFight = true;
-        fightView.showFightStart();
-    }
-}
-
-    // ----------------------------------------------------------
     // ----------------------- UPDATE ----------------------------
-    // ----------------------------------------------------------
     public void update() {
 
-        // Update characters
-        player.update();
-        bot.update();
+        if (player2 == null) {
+            // ---------------------- MODE SOLO ----------------------
+            player.updatePlayer();
+            bot.update();
 
-        // Player hit / Bot hurt
-        Rectangle2D playerHitbox = player.getHitbox();
-        Rectangle2D botHurtbox = bot.getHurtbox();
+            // Hitboxes
+            Rectangle2D playerHitbox = player.getHitbox();
+            Rectangle2D botHurtbox = bot.getHurtbox();
+            Rectangle2D botHitbox = bot.getHitbox();
+            Rectangle2D playerHurtbox = player.getHurtbox();
 
-        // Bot hit / Player hurt
-        Rectangle2D botHitbox = bot.getHitbox();
-        Rectangle2D playerHurtbox = player.getHurtbox();
-
-        // ************ PLAYER → BOT ************
-        if (playerHitbox != null && botHurtbox != null) {
-            if (playerHitbox.intersects(botHurtbox)) {
-
+            // PLAYER → BOT
+            if (playerHitbox != null && botHurtbox != null && playerHitbox.intersects(botHurtbox)) {
                 if (!player.hasAlreadyHit) {
                     bot.damage((int) player.getAttack().getDamage());
                     player.hasAlreadyHit = true;
-
                     System.out.println("BOT prend un coup ! Il reste : " + bot.getHealth());
                 }
             }
-        }
 
-        // ************ BOT → PLAYER ************
-        if (botHitbox != null && playerHurtbox != null) {
-            if (botHitbox.intersects(playerHurtbox)) {
-
+            // BOT → PLAYER
+            if (botHitbox != null && playerHurtbox != null && botHitbox.intersects(playerHurtbox)) {
                 if (!bot.hasAlreadyHit) {
                     player.damage((int) bot.getAttack().getDamage());
                     bot.hasAlreadyHit = true;
-
                     System.out.println("PLAYER prend un coup ! Il reste : " + player.getHealth());
                 }
             }
-        }
 
-        // Reset des touches uniques par attaque
-        if (!player.attackIsActive()) player.hasAlreadyHit = false;
-        if (!bot.attackIsActive()) bot.hasAlreadyHit = false;
+            // Reset attaques
+            if (!player.attackIsActive()) player.hasAlreadyHit = false;
+            if (!bot.attackIsActive()) bot.hasAlreadyHit = false;
+
+        } else {
+            // ---------------------- MODE MULTI ----------------------
+            player.updatePlayer();
+            player2.updatePlayer();
+
+            // Hitboxes
+            Rectangle2D player1Hitbox = player.getHitbox();
+            Rectangle2D player2Hurtbox = player2.getHurtbox();
+            Rectangle2D player2Hitbox = player2.getHitbox();
+            Rectangle2D player1Hurtbox = player.getHurtbox();
+
+            // PLAYER 1 → PLAYER 2
+            if (player1Hitbox != null && player2Hurtbox != null && player1Hitbox.intersects(player2Hurtbox)) {
+                if (!player.hasAlreadyHit) {
+                    player2.damage((int) player.getAttack().getDamage());
+                    player.hasAlreadyHit = true;
+                    System.out.println("PLAYER 2 prend un coup ! Il reste : " + player2.getHealth());
+                }
+            }
+
+            // PLAYER 2 → PLAYER 1
+            if (player2Hitbox != null && player1Hurtbox != null && player2Hitbox.intersects(player1Hurtbox)) {
+                if (!player2.hasAlreadyHit) {
+                    player.damage((int) player2.getAttack().getDamage());
+                    player2.hasAlreadyHit = true;
+                    System.out.println("PLAYER 1 prend un coup ! Il reste : " + player.getHealth());
+                }
+            }
+
+            // Reset attaques
+            if (!player.attackIsActive()) player.hasAlreadyHit = false;
+            if (!player2.attackIsActive()) player2.hasAlreadyHit = false;
+        }
     }
 
-
-    // ----------------------------------------------------------
     // --------------------- END FIGHT ---------------------------
-    // ----------------------------------------------------------
-    public void endFight(){
-        
+    private void endFight() {
+        // Stoppe la boucle de jeu
         gameLoop.stop();
 
-        if (player.getHealth() <= 0) { 
-            fightView.showWinner("BOT"); 
+        // Crée un nouveau StackPane pour le screen de victoire
+        StackPane winnerRoot = new StackPane();
+        Scene winnerScene = new Scene(winnerRoot, 1900, 1080);
+
+        // Image de fond
+        Image bgImg = Main.loadImage("/image/Background.png");
+        if (bgImg != null) {
+            ImageView bgIv = new ImageView(bgImg);
+            bgIv.setPreserveRatio(true);
+            bgIv.setFitWidth(1900);
+            bgIv.setFitHeight(1080);
+            winnerRoot.getChildren().add(bgIv);
         }
-        else if (bot.getHealth() <= 0) {
-            fightView.showWinner("PLAYER");
+
+        // Label gagnant
+        String winnerText;
+        if (player2 == null) {
+            winnerText = (player.getHealth() <= 0) ? "BOT" : "PLAYER";
+        } else {
+            if (player.getHealth() <= 0 && player2.getHealth() <= 0) winnerText = "DRAW";
+            else if (player.getHealth() <= 0) winnerText = "PLAYER 2";
+            else winnerText = "PLAYER 1";
         }
-    }
+
+        Label winnerLabel = new Label(winnerText + " WINS!");
+        winnerLabel.setFont(new Font("Arial", 80));
+        winnerLabel.setTextFill(Color.BLACK);
+        winnerRoot.getChildren().add(winnerLabel);
+        StackPane.setAlignment(winnerLabel, Pos.CENTER);
+
+        // Affiche la nouvelle scène
+        stage.setScene(winnerScene);
+
+        // Retour au menu après 3 secondes
+        PauseTransition pause = new PauseTransition(Duration.seconds(4));
+        pause.setOnFinished(e -> {
+            Menu.showMenu(stage, root, mainScene);
+            stage.setScene(mainScene);
+        });
+        pause.play();
+
+        }
 
     public boolean fightIsOver() {
-        return player.getHealth() <= 0 || bot.getHealth() <= 0;
+        if (player2 == null) {
+            return bot != null && (player.getHealth() <= 0 || bot.getHealth() <= 0);
+        } else {
+            return player.getHealth() <= 0 || player2.getHealth() <= 0;
+        }
     }
 
-
-    // ----------------------------------------------------------
     // ----------------------- REPLAY ----------------------------
-    // ----------------------------------------------------------
     public void replay() {
+        player.setHealth(100); 
+        player.setX(100);
 
-        player.health = 100;
-        bot.health = 100;
+        if (bot != null) {
+            bot.setHealth(100);
+            bot.setX(100);
+        }
 
-        player.positionX = 100;
-        bot.positionX = 600;
+        if (player2 != null) {
+            player2.setHealth(100);
+            player2.setX(100);
+        }
 
         startedFight = false;
+        fightEnded = false;
 
         startfight();
     }
 
-
-    // ----------------------------------------------------------
     // ----------------------- MENU ------------------------------
-    // ----------------------------------------------------------
     public void goBackMenu(){
         Menu.showMenu(stage, root, mainScene);
-
         stage.setScene(mainScene);
     }
 
-
-    // ----------------------------------------------------------
     // ------------------------ QUIT -----------------------------
-    // ----------------------------------------------------------
     public void quitGame(){
         System.exit(0);
     }

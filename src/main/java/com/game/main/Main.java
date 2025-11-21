@@ -23,7 +23,7 @@ public class Main extends Application {
         Scene scene = new Scene(root, 1900, 1080); // scène unique pour tout le programme
 
         // --- initialiser les managers ---
-        GameManager gameManager = new GameManager(stage, root); // ne lance pas immédiatement le jeu
+        GameManager gameManager = new GameManager(stage, scene, root); // ne lance pas immédiatement le jeu
         ScreeenManager screenManager = new ScreeenManager(stage, scene, root, gameManager); // affichage des écrans
         // si tu veux que GameManager puisse afficher le winner screen après combat, ajouter setter
         // gameManager.setScreenManager(screenManager); // à ajouter si tu implémentes la notification du gagnant

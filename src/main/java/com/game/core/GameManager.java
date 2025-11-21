@@ -1,11 +1,12 @@
 package com.game.core;
 
 import com.game.model.Bot;
+import com.game.model.Fight;
 import com.game.model.Name;
 import com.game.model.Player;
 import com.game.view.Fightview;
 
-import javafx.animation.AnimationTimer;
+import javafx.scene.Scene;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.StackPane;
@@ -13,135 +14,99 @@ import javafx.stage.Stage;
 
 public class GameManager {
 
-
-    // VARIABLES
-  
-    private Player player1;
-    private Player player2;
-    private Bot bot;
-
-    private Fightview fightView;
-
-    private Stage primaryStage;
+    private Stage stage;
+    private Scene mainScene;
     private StackPane root;
 
     private boolean isMultiplayer = false;
 
-    private AnimationTimer gameLoop;
+    private Player player1; // toujours le "player" dans Fight
+    private Player player2; // uniquement pour multi
+    private Bot bot;        // uniquement pour solo
 
+    private Fight fight;
+    private Fightview fightView;
 
-     // CONSTRUCTEUR
-    
-    public GameManager(Stage stage, StackPane root) {
-        this.primaryStage = stage;
+    public GameManager(Stage stage, Scene mainScene, StackPane root) {
+        this.stage = stage;
+        this.mainScene = mainScene;
         this.root = root;
     }
 
-    // START GAME
-   
     public void startGame(String selectedCharacter, boolean multiplayer) {
 
-        System.out.println("startGame called with " + selectedCharacter
-                + ", multiplayer=" + multiplayer);
-
+        System.out.println("StartGame → perso=" + selectedCharacter + " | multi=" + multiplayer);
         this.isMultiplayer = multiplayer;
 
-        if (!isMultiplayer) {
-            player1 = new Player(Name.Aya, 100, 100, 0, selectedCharacter);
-            bot = new Bot(Name.Buket, 100, 1600, 0, player1);
-            fightView = new Fightview(player1, bot);
-        } else {
-            player1 = new Player(Name.Aya, 100, 100, 0, selectedCharacter);
-            player2 = new Player(Name.Buket, 100, 1600, 0, "Sakura");
-            fightView = new Fightview(player1, player2);
+        root.getChildren().clear();
+
+        // Convertir String en Name
+        Name playerName;
+        try {
+            playerName = Name.valueOf(selectedCharacter.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            playerName = Name.Aya; // fallback
         }
 
-        root.getChildren().clear();
+        if (!isMultiplayer) {
+            // SOLO
+            player1 = new Player(playerName);
+            bot = new Bot(Name.Buket, 100, 20, 0, player1);
+
+            fightView = new Fightview(player1, bot);
+            fight = new Fight(player1, bot, fightView, stage, root, mainScene);
+
+        } else {
+            // MULTI
+            player1 = new Player(playerName);
+            player2 = new Player(Name.Buket);
+
+            fightView = new Fightview(player1, player2);
+            fight = new Fight(player1, player2, fightView, stage, root, mainScene);
+        }
+
         root.getChildren().add(fightView.getCanvas());
 
         attachInput();
-        startGameLoop();
+        fight.startfight();
     }
 
-
-    // INPUT
-   
     private void attachInput() {
-        root.getScene().setOnKeyPressed(this::handleKeyPressed);
-        root.getScene().setOnKeyReleased(this::handleKeyReleased);
+        mainScene.setOnKeyPressed(this::handleKeyPressed);
+        mainScene.setOnKeyReleased(this::handleKeyReleased);
     }
 
-    private void handleKeyPressed(KeyEvent event) {
-        KeyCode code = event.getCode();
+    private void handleKeyPressed(KeyEvent e) {
+        KeyCode c = e.getCode();
 
-        if (code == KeyCode.Q || code == KeyCode.D || code == KeyCode.Z
-                || code == KeyCode.A || code == KeyCode.E) {
-            player1.handleOnClick(event);
+        // PLAYER1
+        switch (c) {
+            case Q, D, Z, A, E -> player1.handleOnClick(e);
         }
 
-        if (isMultiplayer && (code == KeyCode.LEFT || code == KeyCode.RIGHT
-                || code == KeyCode.UP || code == KeyCode.DOWN
-                || code == KeyCode.A || code == KeyCode.E)) {
-            player2.handleOnClick(event);
-        }
-    }
-
-    private void handleKeyReleased(KeyEvent event) {
-        KeyCode code = event.getCode();
-
-        if (code == KeyCode.Q || code == KeyCode.D || code == KeyCode.Z
-                || code == KeyCode.A || code == KeyCode.E) {
-            player1.onKeyReleased(event);
-        }
-
-        if (isMultiplayer && (code == KeyCode.LEFT || code == KeyCode.RIGHT
-                || code == KeyCode.UP || code == KeyCode.DOWN
-                || code == KeyCode.A || code == KeyCode.E)) {
-            player2.onKeyReleased(event);
-        }
-    }
-
-
-    // GAME LOOP
-   
-    private void startGameLoop() {
-
-        gameLoop = new AnimationTimer() {
-            @Override
-            public void handle(long now) {
-
-                player1.updatePlayer();
-
-                if (!isMultiplayer) {
-                    bot.update();
-                } else {
-                    player2.updatePlayer();
-                }
-
-                fightView.update(now);
-                fightView.render();
-
-                int health1 = player1.getHealth();
-                int health2 = isMultiplayer ? player2.getHealth() : bot.getHealth();
-
-                if (health1 <= 0 || health2 <= 0) {
-                    stop();
-
-                    String winner = (health1 > 0)
-                            ? "Player1"
-                            : (isMultiplayer ? "Player2" : "Bot");
-
-                    System.out.println(winner + " wins!");
-                }
+        // PLAYER2
+        if (isMultiplayer && player2 != null) {
+            switch (c) {
+                case LEFT, RIGHT, UP, DOWN, NUMPAD1, NUMPAD2 -> player2.handleOnClick(e);
             }
-        };
-
-        gameLoop.start();
-    }
-
-    public void stop() {
-        if (gameLoop != null) {
-            gameLoop.stop();
         }
     }
+
+    private void handleKeyReleased(KeyEvent e) {
+        KeyCode c = e.getCode();
+
+        // PLAYER1
+        switch (c) {
+            case Q, D, Z, A, E -> player1.onKeyReleased(e);
+        }
+
+        // PLAYER2
+        if (isMultiplayer && player2 != null) {
+            switch (c) {
+                case LEFT, RIGHT, UP, DOWN, NUMPAD1, NUMPAD2 -> player2.onKeyReleased(e);
+            }
+        }
+    }
+   
+
 }

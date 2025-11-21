@@ -9,11 +9,11 @@ public class Bot extends Character {
     protected State state;
     protected Player player;
 
-    private final String spritePath = "/default";
+    private final String spritePath = "Ryu"; // le perso par défaut est Ryu 
     private AnimationManager animations;
 
     protected long lastDecisionTime = 0;
-    protected static final long DECISION_INTERVAL = 500; // une décision toutes les demi-secondes
+    protected static final long DECISION_INTERVAL = 200; // 5 décisions par seconde
 
     public boolean hasAlreadyHit = false; // pour éviter de toucher plusieurs fois par attaque
 
@@ -24,10 +24,13 @@ public class Bot extends Character {
         this.state = State.IDLE;
         this.player = player;
         this.movespeed = 5.0f;
+        this.animations = new AnimationManager(spritePath);
+
     }
 
     // Le bot réagit aux actions du joueur
     private boolean reactToPlayer() {
+        
         float distance = distanceToPlayer();
 
         // Si le joueur attaque
@@ -44,7 +47,7 @@ public class Bot extends Character {
 
         // Si le joueur saute → attaque si proche
         if (player.getisjumping() && distance < 100) {
-            attack.goHeightKick();
+            startAttack("heightkick");
             state = State.ATTACK;
             return true;
         }
@@ -62,6 +65,7 @@ public class Bot extends Character {
             state = State.MOVE;
             return true;
         }
+
 
         return false;
     }
@@ -85,12 +89,13 @@ public class Bot extends Character {
         // Joueur à portée → attaque stratégique
         int chance = random.nextInt(100);
         if (chance < 80) {
+            System.out.println(chance);
             if (distance < 50) attack.goPunch();            // très proche
-            else if (distance < 70) attack.goKick();       // proche
-            else if (distance < 90) attack.goSpeedPunch(); // distance moyenne
-            else if (distance < 110) attack.goSpeedKick();
-            else if (distance < 130) attack.goHeightPunch();
-            else attack.goHeightKick();
+            else if (distance < 70) startAttack("kick");       // proche
+            else if (distance < 90) startAttack("speedpunch"); // distance moyenne
+            else if (distance < 110) startAttack("speedkick");
+            else if (distance < 130) startAttack("heightpunch");
+            else startAttack("heightkick");
         } else {
             // 20% du temps → attaque aléatoire
             chooserandomattack();
@@ -132,12 +137,12 @@ public class Bot extends Character {
 
         int proba = random.nextInt(6); // choisir une attaque parmi 6
         switch (proba) {
-            case 0 -> attack.goPunch();
-            case 1 -> attack.goKick();
-            case 2 -> attack.goHeightKick();
-            case 3 -> attack.goHeightPunch();
-            case 4 -> attack.goSpeedKick();
-            case 5 -> attack.goSpeedPunch();
+            case 0 -> startAttack("punch");
+            case 1 -> startAttack("kick");
+            case 2 -> startAttack("heightkick");
+            case 3 -> startAttack("heightpunch");
+            case 4 -> startAttack("speedkick");
+            case 5 -> startAttack("speedpunch");
         }
 
         state = State.ATTACK;
@@ -154,10 +159,14 @@ public class Bot extends Character {
         if (attack.getDamage() == attack.speedpunchDamage) return "Speed Punch";
         return "Rien";
     }
+    
 
     @Override
     public void update() {
+        
         super.update();
+
+        attack.update(); // maj de l'attaque 
 
         long now = System.currentTimeMillis();
 
@@ -174,7 +183,7 @@ public class Bot extends Character {
         }
 
         switch (state) {
-            case MOVE -> { /* le bot bouge via moveleft/moveright */ }
+            case MOVE -> { /* le bot bouge */ }
             case ATTACK -> {
                 attack.update(); // mise à jour timer attaque
                 if (!attackIsActive()) state = State.IDLE;
@@ -191,4 +200,6 @@ public class Bot extends Character {
     public AnimationManager getAnimations() {
         return animations;
     }
+
+    
 }
