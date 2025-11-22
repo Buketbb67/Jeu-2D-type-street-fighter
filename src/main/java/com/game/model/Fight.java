@@ -95,29 +95,27 @@ public class Fight {
 
     // --------------------- COUNTDOWN ---------------------------
     private void handleCountdown() {
-        long now = System.currentTimeMillis();
-        long elapsed = now - countdownStart;
+    long now = System.currentTimeMillis();
+    long elapsed = now - countdownStart;
 
-        if (elapsed < COUNTDOWN_DURATION) {
-            // Affiche le countdown
-            int secondsLeft = 3 - (int)(elapsed / 1000);
-            fightView.showCountdown(secondsLeft);
-        } else {
-            if (!startedFight) {
-                // Lancer le combat une seule fois
-                startedFight = true;
+    if (elapsed < COUNTDOWN_DURATION) {
+        int secondsLeft = 3 - (int)(elapsed / 1000);
+        fightView.showCountdown(secondsLeft);
+    } else {
+        if (!startedFight) {
+            startedFight = true;
 
-                // Affiche "FIGHT !" et le retire après 1 seconde
-                fightView.showFightStart();
-                PauseTransition pause = new PauseTransition(Duration.seconds(1));
-                pause.setOnFinished(e -> fightView.showFightStart());
-                pause.play();
-
-                System.out.println("FIGHT !");
-            }
-
-            // Supprime le countdown
+            // Efface le countdown
             fightView.showCountdown(null);
+
+            // Affiche "FIGHT !"
+            fightView.showFightStart("FIGHT !");
+
+            // Le retire après 1 seconde
+            PauseTransition pause = new PauseTransition(Duration.seconds(1));
+            pause.setOnFinished(e -> fightView.showFightStart(null));
+            pause.play();
+        }
     }
 }
 
@@ -212,9 +210,9 @@ public class Fight {
         Label winnerLabel = new Label(winnerText + " WINS!");
 
         winnerLabel.setStyle(
-            "-fx-font-size: 100px;" +                                // format géant
+            "-fx-font-size: 100px;" +                                // format grand
             "-fx-font-family: 'VT323', 'Consolas', monospace;" +     // style pixel
-            "-fx-text-fill: linear-gradient(#005A9C, white);" +      // bleu Epitech → blanc
+            "-fx-text-fill: linear-gradient(#005A9C, white);" +      // bleu  blanc
             "-fx-font-weight: bold;" +
             "-fx-effect: dropshadow(gaussian, black, 40, 0.9, 4, 4)," + // halo noir
                         "dropshadow(gaussian, #005A9C, 10, 0.9, -4, -4);" // halo bleu pixel

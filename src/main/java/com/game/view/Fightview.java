@@ -3,14 +3,12 @@ package com.game.view;
 import com.game.model.Bot;
 import com.game.model.Player;
 
-import javafx.animation.PauseTransition;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
-import javafx.util.Duration;
 
 public class Fightview {
 
@@ -190,9 +188,10 @@ public class Fightview {
     }
 
     // --- FIGHT ! ---
-    public void showFightStart() { 
-        this.fightStartText = "FIGHT !"; 
-    }
+    public void showFightStart(String text) { 
+    this.fightStartText = text; 
+}
+
 
    private void drawFightStart() {
     if (fightStartText == null) return;
@@ -209,16 +208,7 @@ public class Fightview {
     gc.strokeText(fightStartText, x, y);
 }
 
-public void showFightStartTimed() {
-    fightStartText = "FIGHT !";
 
-    PauseTransition pause = new PauseTransition(Duration.seconds(2));
-    pause.setOnFinished(e -> {
-        fightStartText = null;
-        render(); // rafraîchit le canvas pour effacer le texte
-    });
-    pause.play();
-}
 
 
     private void drawWinner() { 
