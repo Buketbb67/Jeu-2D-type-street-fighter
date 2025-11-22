@@ -2,6 +2,8 @@ package com.game.model;
 
 import java.util.Random;
 
+import com.game.sound.SoundManager;
+
 public class Bot extends Character {
 
     protected Random random = new Random();
@@ -201,5 +203,29 @@ public class Bot extends Character {
         return animations;
     }
 
+// bruitages
+
+@Override
+public void jump() {
+    super.jump();
+    SoundManager.getInstance().playJumpEffect();
+}
+
+
+
+@Override
+public void startAttack(String attackName) {
+
+    super.startAttack(attackName);
+
+    switch (attackName) {
+        case "punch" -> SoundManager.getInstance().playPunchEffect();
+        case "kick" -> SoundManager.getInstance().playKickEffect();
+        case "heightpunch" -> SoundManager.getInstance().playPunchEffect();
+        case "heightkick" -> SoundManager.getInstance().playKickEffect();
+        case "speedpunch" -> SoundManager.getInstance().playPunchEffect();
+        case "speedkick" -> SoundManager.getInstance().playKickEffect();
+    }
+}
     
 }
