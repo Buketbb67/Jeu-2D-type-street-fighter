@@ -3,12 +3,14 @@ package com.game.view;
 import com.game.model.Bot;
 import com.game.model.Player;
 
+import javafx.animation.PauseTransition;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
+import javafx.util.Duration;
 
 public class Fightview {
 
@@ -114,45 +116,74 @@ public class Fightview {
 
     // --- Barre de vie ---
     private void drawHealthBar() {
-        double offsetY = 50;
+        double offsetY = 40;
         double screenWidth = canvas.getWidth();
 
-        // PLAYER1
-        gc.setFill(Color.BLUE);
-        gc.fillRect(50, offsetY, player.getHealth() * 4, 20);
-        gc.setFill(Color.BLACK);
-        gc.setFont(Font.font(18));
-        gc.fillText("PLAYER 1 : " + player.getHealth(), 50, offsetY + 40);
+        gc.setFont(Font.font("Consolas", 22));
+
+       // 1
+        double p1Width = player.getHealth() * 4;
+
+        gc.setFill(Color.web("#005A9C"));
+        gc.fillRect(48, offsetY, p1Width, 26);
+
+        gc.setStroke(Color.WHITE);
+        gc.setLineWidth(4);
+        gc.strokeRect(48, offsetY, 400, 26);
+
+        gc.setFill(Color.WHITE);
+        gc.fillText("PLAYER 1 : " + player.getHealth(), 50, offsetY + 50);
+
+         // 2
+        double p2HealthWidth;
+        String label;
 
         if (bot != null) {
-            double botBarWidth = bot.getHealth() * 4;
-            double botBarX = screenWidth - 50 - botBarWidth;
-            gc.setFill(Color.RED);
-            gc.fillRect(botBarX, offsetY, botBarWidth, 20);
-            gc.setFill(Color.BLACK);
-            gc.fillText("BOT : " + bot.getHealth(), screenWidth - 200, offsetY + 40);
-        } else if (player2 != null) {
-            double p2BarWidth = player2.getHealth() * 4;
-            double p2BarX = screenWidth - 50 - p2BarWidth;
-            gc.setFill(Color.RED);
-            gc.fillRect(p2BarX, offsetY, p2BarWidth, 20);
-            gc.setFill(Color.BLACK);
-            gc.fillText("PLAYER 2 : " + player2.getHealth(), screenWidth - 200, offsetY + 40);
+            p2HealthWidth = bot.getHealth() * 4;
+            label = "BOT : " + bot.getHealth();
+        } else {
+            p2HealthWidth = player2.getHealth() * 4;
+            label = "PLAYER 2 : " + player2.getHealth();
         }
 
-        // VS
-        gc.setFill(Color.BLACK);
-        gc.setFont(Font.font(50));
-        gc.fillText("VS", (screenWidth / 2) - 20, offsetY + 35);
+        double p2X = screenWidth - 48 - 400;
+
+        gc.setFill(Color.web("#005A9C"));
+        gc.fillRect(p2X + (400 - p2HealthWidth), offsetY, p2HealthWidth, 26);
+
+        gc.setStroke(Color.WHITE);
+        gc.setLineWidth(4);
+        gc.strokeRect(p2X, offsetY, 400, 26);
+
+        gc.setFill(Color.WHITE);
+        gc.fillText(label, p2X, offsetY + 50);
+
+   
+        gc.setFill(Color.BLUE);
+        gc.setFont(Font.font("Monospaced", 50));
+        gc.fillText("VS", (screenWidth / 2) - 25, offsetY + 40);
     }
+
 
     // --- Countdown, Fight Start, Winner ---
     private void drawCountdown() {
-        if (countdown == null) return; // plus de countdown à afficher
-        gc.setFill(Color.BLACK);
-        gc.setFont(Font.font(120));
-        gc.fillText(countdown.toString(), canvas.getWidth() / 2 - 30, canvas.getHeight() / 2);
+        if (countdown == null) return;
+
+        gc.setFill(Color.WHITE);
+        gc.setStroke(Color.web("#005A9C"));
+        gc.setLineWidth(6);
+
+        gc.setFont(Font.font("Consolas", 150));
+
+        String txt = countdown.toString();
+
+        double x = canvas.getWidth() / 2 - 40;
+        double y = canvas.getHeight() / 2;
+
+        gc.fillText(txt, x, y);
+        gc.strokeText(txt, x, y);
     }
+
 
     public void showCountdown(Integer seconds) { 
         this.countdown = seconds; 
@@ -163,18 +194,33 @@ public class Fightview {
         this.fightStartText = "FIGHT !"; 
     }
 
-    public void clearFightStartText() {
-        this.fightStartText = null;
-    }
+   private void drawFightStart() {
+    if (fightStartText == null) return;
 
-    private void drawFightStart() { 
-        if (fightStartText != null) {
-            gc.setFill(Color.BLACK);
-            gc.setFont(Font.font(120));
-            gc.fillText(fightStartText, canvas.getWidth()/2-50, canvas.getHeight()/2);
-        }
+    gc.setFill(Color.WHITE);
+    gc.setStroke(Color.web("#005A9C"));
+    gc.setLineWidth(8);
+    gc.setFont(Font.font("Consolas", 130));
 
-        }
+    double x = canvas.getWidth() / 2 - 180;
+    double y = canvas.getHeight() / 2;
+
+    gc.fillText(fightStartText, x, y);
+    gc.strokeText(fightStartText, x, y);
+}
+
+public void showFightStartTimed() {
+    fightStartText = "FIGHT !";
+
+    PauseTransition pause = new PauseTransition(Duration.seconds(2));
+    pause.setOnFinished(e -> {
+        fightStartText = null;
+        render(); // rafraîchit le canvas pour effacer le texte
+    });
+    pause.play();
+}
+
+
     private void drawWinner() { 
         if (winnerText != null) {
             gc.setFill(Color.BLACK);

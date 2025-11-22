@@ -10,8 +10,6 @@ import javafx.geometry.Rectangle2D;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.layout.StackPane;
-import javafx.scene.paint.Color;
-import javafx.scene.text.Font;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
@@ -112,7 +110,7 @@ public class Fight {
                 // Affiche "FIGHT !" et le retire après 1 seconde
                 fightView.showFightStart();
                 PauseTransition pause = new PauseTransition(Duration.seconds(1));
-                pause.setOnFinished(e -> fightView.clearFightStartText());
+                pause.setOnFinished(e -> fightView.showFightStart());
                 pause.play();
 
                 System.out.println("FIGHT !");
@@ -197,9 +195,8 @@ public class Fight {
 
     // --------------------- END FIGHT ---------------------------
     private void endFight() {
-        fightEnded = true; // marque la fin pour bloquer le combat
+        fightEnded = true; 
 
-        // Détermine le gagnant
         String winnerText;
         if (player2 == null) {
             winnerText = (player.getHealth() <= 0) ? "BOT" : "PLAYER";
@@ -209,27 +206,33 @@ public class Fight {
             else winnerText = "PLAYER 1";
         }
 
-        // Overlay semi-transparent
         StackPane overlay = new StackPane();
         overlay.setPrefSize(root.getWidth(), root.getHeight());
         overlay.setStyle("-fx-background-color: rgba(0,0,0,0.5);");
-
         Label winnerLabel = new Label(winnerText + " WINS!");
-        winnerLabel.setFont(new Font("Arial", 80));
-        winnerLabel.setTextFill(Color.WHITE);
+
+        winnerLabel.setStyle(
+            "-fx-font-size: 100px;" +                                // format géant
+            "-fx-font-family: 'VT323', 'Consolas', monospace;" +     // style pixel
+            "-fx-text-fill: linear-gradient(#005A9C, white);" +      // bleu Epitech → blanc
+            "-fx-font-weight: bold;" +
+            "-fx-effect: dropshadow(gaussian, black, 40, 0.9, 4, 4)," + // halo noir
+                        "dropshadow(gaussian, #005A9C, 10, 0.9, -4, -4);" // halo bleu pixel
+        );
+
         overlay.getChildren().add(winnerLabel);
         StackPane.setAlignment(winnerLabel, Pos.CENTER);
 
         root.getChildren().add(overlay);
 
-        // Après 3 sec, retire overlay et retourne au menu
         PauseTransition pause = new PauseTransition(Duration.seconds(3));
         pause.setOnFinished(e -> {
             root.getChildren().remove(overlay);
-            goBackMenu(); // ton Menu.showMenu(...)
+            goBackMenu();
         });
         pause.play();
-}
+    }
+
 
 
     public boolean fightIsOver() {
