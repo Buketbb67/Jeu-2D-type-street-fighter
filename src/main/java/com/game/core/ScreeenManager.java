@@ -151,12 +151,18 @@ public class ScreeenManager {
         // ----- BOUTON MUTE -----
         Button muteBtn = new Button("Mute");
         muteBtn.setStyle("-fx-font-size: 30px;");
-        muteBtn.setOnAction(e -> System.out.println("Mute (fonctionnel plus tard)"));
+        muteBtn.setOnAction(e -> {
+            SoundManager.getInstance().muteAll();
+            System.out.println("Sons MUTE");
+        });
 
         // ----- BOUTON DEMUTE -----
         Button deMuteBtn = new Button("Demute");
         deMuteBtn.setStyle("-fx-font-size: 30px;");
-        deMuteBtn.setOnAction(e -> System.out.println("Demute (fonctionnel plus tard)"));
+        deMuteBtn.setOnAction(e -> {
+            SoundManager.getInstance().demuteAll();
+            System.out.println("Sons DEMUTE");
+        });
 
         // ----- BOUTON BACK -----
         Button backBtn = new Button("Back");

@@ -56,6 +56,13 @@ public void setMusicVolume(double volume) {
     }
 }
 
+public void setEffectVolume(double volume) {
+    if (volume < 0) volume = 0;
+    if (volume > 1) volume = 1;
+    effectVolume = volume;
+}
+
+
     // Jouer une musique (arrête l'ancienne si besoin)
     public void playMusic(MediaPlayer music) {
         if (soundPlaying != null) {
@@ -81,9 +88,12 @@ public void setMusicVolume(double volume) {
 
     // Jouer un bruitage
     public void playSoundEffect(AudioClip soundEffect) {
-        soundEffect.setVolume(effectVolume);
-        soundEffect.play();
+    if (SoundManager.getInstance().isMuted()) {
+        return; // ne joue pas le son si mute
     }
+    soundEffect.setVolume(effectVolume);
+    soundEffect.play();
+}
 
     // Méthodes pour chaque bruitage
     public void playJumpEffect() {

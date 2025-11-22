@@ -12,6 +12,8 @@ public class SoundManager {
     private final Sound sound;
     private MediaPlayer menuMusic;
 
+    private boolean muted = false; 
+
     private SoundManager() {
         sound = new Sound();
     }
@@ -65,5 +67,34 @@ public void stopMenuMusic() {
         menuMusic.stop();
     }
 }
+
+// ---- NOUVELLES METHODES POUR MUTE ET DEMUTE ----
+    public void muteAll() {
+        muted = true;
+        sound.setMusicVolume(0);
+        // Si tu veux muter les effets, tu peux faire :
+        sound.setEffectVolume(0);
+        if (menuMusic != null) menuMusic.setVolume(0);
+        if (sound.getSoundPlaying() != null) sound.getSoundPlaying().setVolume(0);
+    }
+
+    public void demuteAll() {
+        muted = false;
+        sound.setMusicVolume(0.5); // ou garder l’ancienne valeur si tu veux la mémoriser
+        sound.setEffectVolume(1.0);
+        if (menuMusic != null) menuMusic.setVolume(sound.getMusicVolume());
+        if (sound.getSoundPlaying() != null) sound.getSoundPlaying().setVolume(sound.getMusicVolume());
+    }
+
+    public boolean isMuted() {
+        return muted;
+    }
+
+    // Exemple d’utilisation avec les boutons
+    public void toggleMute() {
+        if (muted) demuteAll();
+        else muteAll();
+    }
 }
+
 
