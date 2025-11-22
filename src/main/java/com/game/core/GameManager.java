@@ -54,7 +54,7 @@ public class GameManager {
         if (!isMultiplayer) {
             // SOLO
             player1 = new Player(playerName);
-            bot = new Bot(Name.Buket, 100, 20, 0, player1);
+            bot = new Bot(Name.Buket, 100, 1700, 0, player1);
             fightView = new Fightview(player1, bot);
             fight = new Fight(player1, bot, fightView, stage, root, mainScene);
         } else {

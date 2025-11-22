@@ -59,8 +59,10 @@ public class Fightview {
         } catch (Exception e) {
             System.out.println("Fichier introuvable : /image/Fight.png");
         }
-
-        this.canvas = new Canvas(1900, 1080);
+        javafx.stage.Screen screen = javafx.stage.Screen.getPrimary();
+        Rectangle2D bounds = screen.getVisualBounds();
+        
+        this.canvas = new Canvas(bounds.getWidth(), bounds.getHeight());
         this.gc = canvas.getGraphicsContext2D();
     }
 
@@ -77,7 +79,9 @@ public class Fightview {
             player.setY(0);
             bot.setX(canvasW - 200); // casté en int
             bot.setY(0);
+
         } else if (player2 != null) {
+            
             // MULTI
             player.setX(100);
             player.setY(0);

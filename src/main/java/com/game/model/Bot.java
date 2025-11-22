@@ -11,7 +11,7 @@ public class Bot extends Character {
     protected State state;
     protected Player player;
 
-    private final String spritePath = "Ryu"; // le perso par défaut est Ryu 
+    private final String spritePath = "Sakura"; // le perso par défaut est Ryu 
     private AnimationManager animations;
 
     protected long lastDecisionTime = 0;
