@@ -1,6 +1,7 @@
 package com.game.model;
 
 import com.game.core.ScreeenManager;
+import com.game.sound.SoundManager;
 import com.game.view.Fightview;
 
 import javafx.animation.AnimationTimer;
@@ -108,7 +109,7 @@ public class Fight {
     } else {
         if (!startedFight) {
             startedFight = true;
-
+            SoundManager.getInstance().getSound().playFightMusic(); // joueur la musique du combat 
             // Efface le countdown
             fightView.showCountdown(null);
 
@@ -230,6 +231,8 @@ public class Fight {
         PauseTransition pause = new PauseTransition(Duration.seconds(3));
         pause.setOnFinished(e -> {
             root.getChildren().remove(overlay);
+            // Remet la musique du menu
+            SoundManager.getInstance().getSound().playMenuMusic();
             goBackMenu();
         });
         pause.play();
