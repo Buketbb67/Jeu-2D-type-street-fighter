@@ -51,6 +51,10 @@ public class Fight {
         this.mainScene = mainScene;
     }
 
+    public void setScreenManager(ScreeenManager screenManager) {
+    this.screenManager = screenManager;
+}
+
     // --------------------- START FIGHT ------------------------
     public void startfight(){
         countdownStart = System.currentTimeMillis();

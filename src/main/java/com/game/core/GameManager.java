@@ -13,62 +13,68 @@ import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 
 public class GameManager {
-
     private Stage stage;
     private Scene mainScene;
     private StackPane root;
-
+    private ScreeenManager screenManager; // AJOUTER CETTE LIGNE
+    
     private boolean isMultiplayer = false;
-
-    private Player player1; // toujours le "player" dans Fight
-    private Player player2; // uniquement pour multi
-    private Bot bot;        // uniquement pour solo
-
+    private Player player1;
+    private Player player2;
+    private Bot bot;
     private Fight fight;
     private Fightview fightView;
 
-    public GameManager(Stage stage, Scene mainScene, StackPane root) {
+    // MODIFIER LE CONSTRUCTEUR
+    public GameManager(Stage stage, Scene mainScene, StackPane root, ScreeenManager screenManager) {
         this.stage = stage;
         this.mainScene = mainScene;
         this.root = root;
+        this.screenManager = screenManager; // AJOUTER CETTE LIGNE
     }
 
-    public void startGame(String selectedCharacter, boolean multiplayer) {
+    public void setScreenManager(ScreeenManager screenManager) {
+        this.screenManager = screenManager;
+    }
 
+
+    public void startGame(String selectedCharacter, boolean multiplayer) {
         System.out.println("StartGame → perso=" + selectedCharacter + " | multi=" + multiplayer);
         this.isMultiplayer = multiplayer;
-
         root.getChildren().clear();
 
-        // Convertir String en Name
         Name playerName;
         try {
             playerName = Name.valueOf(selectedCharacter);
         } catch (IllegalArgumentException e) {
-            playerName = Name.Aya; // fallback
+            playerName = Name.Aya;
         }
 
         if (!isMultiplayer) {
             // SOLO
             player1 = new Player(playerName);
             bot = new Bot(Name.Buket, 100, 20, 0, player1);
-
             fightView = new Fightview(player1, bot);
             fight = new Fight(player1, bot, fightView, stage, root, mainScene);
-
         } else {
             // MULTI
             player1 = new Player(playerName);
             player2 = new Player(Name.Buket);
-
             fightView = new Fightview(player1, player2);
             fight = new Fight(player1, player2, fightView, stage, root, mainScene);
         }
 
-        root.getChildren().add(fightView.getCanvas());
+        // AJOUTER LE SCREEN MANAGER AU FIGHT
+        fight.setScreenManager(screenManager);
 
+        root.getChildren().add(fightView.getCanvas());
         attachInput();
         fight.startfight();
+    }
+
+    // AJOUTER CETTE MÉTHODE (optionnelle, mais utile)
+    public void returnToMenu() {
+        screenManager.showMenu();
     }
 
     private void attachInput() {
@@ -78,12 +84,10 @@ public class GameManager {
 
     private void handleKeyPressed(KeyEvent e) {
         KeyCode c = e.getCode();
-
         // PLAYER1
         switch (c) {
             case Q, D, Z, A, E -> player1.handleOnClick(e);
         }
-
         // PLAYER2
         if (isMultiplayer && player2 != null) {
             switch (c) {
@@ -94,12 +98,10 @@ public class GameManager {
 
     private void handleKeyReleased(KeyEvent e) {
         KeyCode c = e.getCode();
-
         // PLAYER1
         switch (c) {
             case Q, D, Z, A, E -> player1.onKeyReleased(e);
         }
-
         // PLAYER2
         if (isMultiplayer && player2 != null) {
             switch (c) {
@@ -107,6 +109,4 @@ public class GameManager {
             }
         }
     }
-   
-
 }

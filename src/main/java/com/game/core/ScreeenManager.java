@@ -3,6 +3,7 @@ package com.game.core;
 import com.game.main.Main;
 import com.game.model.Name;
 
+import javafx.animation.PauseTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -12,7 +13,10 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 
 public class ScreeenManager {
 
@@ -316,6 +320,36 @@ public class ScreeenManager {
     protected void clearScreen() {
         root.getChildren().clear();
     }
+
+    public void showWinnerScreen(String winner) {
+        clearScreen();
+
+        // ----- FOND D'ÉCRAN -----
+        Image bgImg = Main.loadImage("/image/Background.png"); // remplace par le chemin de ton image
+        if (bgImg != null) {
+            ImageView bgIv = new ImageView(bgImg);
+            bgIv.setPreserveRatio(true);
+            bgIv.setFitWidth(1900); // largeur de la scène
+            bgIv.setFitHeight(1080); // hauteur de la scène
+            bgIv.setMouseTransparent(true); // permet de cliquer à travers si nécessaire
+            root.getChildren().add(bgIv); // ajouter le fond en premier
+        }
+
+        // Label central
+        Label winnerLabel = new Label(winner + " WINS!");
+        winnerLabel.setFont(new Font("Arial", 80));
+        winnerLabel.setTextFill(Color.BLACK);
+
+        root.getChildren().add(winnerLabel);
+
+        // Centrer le texte
+        StackPane.setAlignment(winnerLabel, javafx.geometry.Pos.CENTER);
+
+        // Après 5 secondes, revenir au menu
+        PauseTransition pause = new PauseTransition(Duration.seconds(3));
+        pause.setOnFinished(e -> showMenu());
+        pause.play();
+}
 
 
    
