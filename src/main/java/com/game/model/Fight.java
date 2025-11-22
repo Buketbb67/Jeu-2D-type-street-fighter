@@ -1,8 +1,6 @@
 package com.game.model;
 
 import com.game.core.ScreeenManager;
-import com.game.main.Main;
-import com.game.menu.Menu;
 import com.game.view.Fightview;
 
 import javafx.animation.AnimationTimer;
@@ -11,8 +9,6 @@ import javafx.geometry.Pos;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
@@ -105,15 +101,28 @@ public class Fight {
         long elapsed = now - countdownStart;
 
         if (elapsed < COUNTDOWN_DURATION) {
+            // Affiche le countdown
             int secondsLeft = 3 - (int)(elapsed / 1000);
             fightView.showCountdown(secondsLeft);
-        } 
-        else {
-            startedFight = true;
-            fightView.showFightStart();
-            System.out.println("FIGHT !");
-        }
+        } else {
+            if (!startedFight) {
+                // Lancer le combat une seule fois
+                startedFight = true;
+
+                // Affiche "FIGHT !" et le retire après 1 seconde
+                fightView.showFightStart();
+                PauseTransition pause = new PauseTransition(Duration.seconds(1));
+                pause.setOnFinished(e -> fightView.clearFightStartText());
+                pause.play();
+
+                System.out.println("FIGHT !");
+            }
+
+            // Supprime le countdown
+            fightView.showCountdown(null);
     }
+}
+
 
     // ----------------------- UPDATE ----------------------------
     public void update() {
@@ -188,24 +197,9 @@ public class Fight {
 
     // --------------------- END FIGHT ---------------------------
     private void endFight() {
-        // Stoppe la boucle de jeu
-        gameLoop.stop();
+        fightEnded = true; // marque la fin pour bloquer le combat
 
-        // Crée un nouveau StackPane pour le screen de victoire
-        StackPane winnerRoot = new StackPane();
-        Scene winnerScene = new Scene(winnerRoot, 1900, 1080);
-
-        // Image de fond
-        Image bgImg = Main.loadImage("/image/Background.png");
-        if (bgImg != null) {
-            ImageView bgIv = new ImageView(bgImg);
-            bgIv.setPreserveRatio(true);
-            bgIv.setFitWidth(1900);
-            bgIv.setFitHeight(1080);
-            winnerRoot.getChildren().add(bgIv);
-        }
-
-        // Label gagnant
+        // Détermine le gagnant
         String winnerText;
         if (player2 == null) {
             winnerText = (player.getHealth() <= 0) ? "BOT" : "PLAYER";
@@ -215,24 +209,28 @@ public class Fight {
             else winnerText = "PLAYER 1";
         }
 
+        // Overlay semi-transparent
+        StackPane overlay = new StackPane();
+        overlay.setPrefSize(root.getWidth(), root.getHeight());
+        overlay.setStyle("-fx-background-color: rgba(0,0,0,0.5);");
+
         Label winnerLabel = new Label(winnerText + " WINS!");
         winnerLabel.setFont(new Font("Arial", 80));
-        winnerLabel.setTextFill(Color.BLACK);
-        winnerRoot.getChildren().add(winnerLabel);
+        winnerLabel.setTextFill(Color.WHITE);
+        overlay.getChildren().add(winnerLabel);
         StackPane.setAlignment(winnerLabel, Pos.CENTER);
 
-        // Affiche la nouvelle scène
-        stage.setScene(winnerScene);
+        root.getChildren().add(overlay);
 
-        // Retour au menu après 3 secondes
-        PauseTransition pause = new PauseTransition(Duration.seconds(4));
+        // Après 3 sec, retire overlay et retourne au menu
+        PauseTransition pause = new PauseTransition(Duration.seconds(3));
         pause.setOnFinished(e -> {
-            Menu.showMenu(stage, root, mainScene);
-            stage.setScene(mainScene);
+            root.getChildren().remove(overlay);
+            goBackMenu(); // ton Menu.showMenu(...)
         });
         pause.play();
+}
 
-        }
 
     public boolean fightIsOver() {
         if (player2 == null) {
@@ -265,8 +263,8 @@ public class Fight {
 
     // ----------------------- MENU ------------------------------
     public void goBackMenu(){
-        Menu.showMenu(stage, root, mainScene);
-        stage.setScene(mainScene);
+        screenManager.showMenu();
+
     }
 
     // ------------------------ QUIT -----------------------------

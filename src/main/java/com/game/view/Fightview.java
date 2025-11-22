@@ -148,21 +148,33 @@ public class Fightview {
 
     // --- Countdown, Fight Start, Winner ---
     private void drawCountdown() {
-        if (countdown <= 0) { countdown = null; return; }
+        if (countdown == null) return; // plus de countdown à afficher
         gc.setFill(Color.BLACK);
         gc.setFont(Font.font(120));
         gc.fillText(countdown.toString(), canvas.getWidth() / 2 - 30, canvas.getHeight() / 2);
     }
-    public void showCountdown(Integer seconds) { this.countdown = seconds; }
-    public void showFightStart() { this.fightStartText = "FIGHT !"; }
+
+    public void showCountdown(Integer seconds) { 
+        this.countdown = seconds; 
+    }
+
+    // --- FIGHT ! ---
+    public void showFightStart() { 
+        this.fightStartText = "FIGHT !"; 
+    }
+
+    public void clearFightStartText() {
+        this.fightStartText = null;
+    }
+
     private void drawFightStart() { 
         if (fightStartText != null) {
             gc.setFill(Color.BLACK);
             gc.setFont(Font.font(120));
             gc.fillText(fightStartText, canvas.getWidth()/2-50, canvas.getHeight()/2);
         }
-    }
-    public void showWinner(String winner) { this.winnerText = winner + " wins !"; }
+
+        }
     private void drawWinner() { 
         if (winnerText != null) {
             gc.setFill(Color.BLACK);

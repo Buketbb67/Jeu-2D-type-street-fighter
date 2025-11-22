@@ -43,7 +43,7 @@ public class GameManager {
         // Convertir String en Name
         Name playerName;
         try {
-            playerName = Name.valueOf(selectedCharacter.toUpperCase());
+            playerName = Name.valueOf(selectedCharacter);
         } catch (IllegalArgumentException e) {
             playerName = Name.Aya; // fallback
         }
