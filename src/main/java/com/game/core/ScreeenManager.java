@@ -2,6 +2,7 @@ package com.game.core;
 
 import com.game.main.Main;
 import com.game.model.Name;
+import com.game.sound.SoundManager;
 
 import javafx.animation.PauseTransition;
 import javafx.geometry.Insets;
@@ -42,6 +43,7 @@ public class ScreeenManager {
    
     public void showMenu() {
         clearScreen();
+        SoundManager.getInstance().playMenuMusic(); // lancer la musique du menu
 
         // Fond
         Image bgMenuImg = Main.loadImage("/image/Background.png");
@@ -310,6 +312,7 @@ public class ScreeenManager {
         clearScreen();
         System.out.println("DÉBUT DE LA PARTIE avec le personnage choisi : "
                 + selectedCharacter + ", multiplayer=" + multiplayer);
+        SoundManager.getInstance().stopMenuMusic(); // arrêter la musique du menu
         gameManager.startGame(selectedCharacter, multiplayer);
     }
 
