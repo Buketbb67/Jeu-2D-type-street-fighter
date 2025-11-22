@@ -56,6 +56,13 @@ public void setMusicVolume(double volume) {
     }
 }
 
+public void setEffectVolume(double volume) {
+    if (volume < 0) volume = 0;
+    if (volume > 1) volume = 1;
+    effectVolume = volume;
+}
+
+
     // Jouer une musique (arrête l'ancienne si besoin)
     public void playMusic(MediaPlayer music) {
         if (soundPlaying != null) {
