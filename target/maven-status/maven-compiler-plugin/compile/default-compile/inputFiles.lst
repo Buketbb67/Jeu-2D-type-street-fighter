@@ -6,7 +6,10 @@
 /home/buket/T-JAV-501-STG_11/src/main/java/com/game/core/ScreeenManager.java
 /home/buket/T-JAV-501-STG_11/src/main/java/com/game/view/PlayerView.java
 /home/buket/T-JAV-501-STG_11/src/main/java/com/game/menu/Menu.java
+<<<<<<< HEAD
 /home/buket/T-JAV-501-STG_11/src/main/java/com/game/sound/SoundManager.java
+=======
+>>>>>>> 40ee417967d62a3f63cab64f35440efeca99329d
 /home/buket/T-JAV-501-STG_11/src/main/java/com/game/view/Fightview.java
 /home/buket/T-JAV-501-STG_11/src/main/java/com/game/model/Fight.java
 /home/buket/T-JAV-501-STG_11/src/main/java/com/game/model/Skin.java
