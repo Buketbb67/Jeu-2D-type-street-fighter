@@ -5,5 +5,5 @@
 GameTest.java
 /pom.xml
 target/
-!/target/site/
-!/target/site/apidocs/
+!/target/reports/
+!/target/reports/apidocs/
