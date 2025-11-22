@@ -12,6 +12,7 @@ import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 
+
 public class GameManager {
     private Stage stage;
     private Scene mainScene;

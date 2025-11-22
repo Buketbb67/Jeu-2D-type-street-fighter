@@ -5,6 +5,7 @@ import java.net.URL;
 
 import com.game.core.GameManager;
 import com.game.core.ScreeenManager;
+import com.game.sound.SoundManager;
 
 import javafx.application.Application;
 import javafx.scene.Scene;
@@ -18,7 +19,7 @@ public class Main extends Application {
 
     @Override
     public void start(Stage stage) {
-
+        SoundManager.getInstance(); // charger les sons 
         StackPane root = new StackPane(); // racine de la scène
         Scene scene = new Scene(root, 1900, 1080); // scène unique pour tout le programme
 

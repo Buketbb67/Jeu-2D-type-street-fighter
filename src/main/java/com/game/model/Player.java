@@ -3,6 +3,8 @@ package com.game.model;
 import java.util.HashSet;
 import java.util.Set;
 
+import com.game.sound.SoundManager;
+
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 
@@ -13,6 +15,8 @@ public class Player extends Character {
     private final Set<KeyCode> keysPressed = new HashSet<>();
     private final String spritePath;
     private AnimationManager animations;
+
+    private SoundManager soundManager;
 
     
     public Player(Name name, int health, int x, int y) {
@@ -140,6 +144,31 @@ public class Player extends Character {
         return animations;
     }
 
-    
+    // bruitages 
+
+@Override
+public void jump() {
+    super.jump();
+    SoundManager.getInstance().playJumpEffect();
+}
+
+
+
+@Override
+public void startAttack(String attackName) {
+
+    super.startAttack(attackName);
+
+    switch (attackName) {
+        case "punch" -> SoundManager.getInstance().playPunchEffect();
+        case "kick" -> SoundManager.getInstance().playKickEffect();
+        case "heightpunch" -> SoundManager.getInstance().playPunchEffect();
+        case "heightkick" -> SoundManager.getInstance().playKickEffect();
+        case "speedpunch" -> SoundManager.getInstance().playPunchEffect();
+        case "speedkick" -> SoundManager.getInstance().playKickEffect();
+    }
+}
+
+
 
 }
