@@ -1,0 +1,9 @@
+{
+  "idle":        {"sheet": "idle.png", "cols": 5, "rows": 1 , "duration": 120000000 },
+  "kick":        { "sheet": "kick.png", "cols": 1, "rows": 2 , "duration": 80000000 },
+  "punch":       { "sheet": "punch.png","cols": 1, "rows": 3, "duration": 60000000 },
+  "heightkick":  { "sheet": "heightkick.png", "cols": 1, "rows": 1 , "duration": 90000000 },
+  "jump":        { "sheet": "jump.png","cols": 2, "rows": 1, "duration": 100000000 },
+  "move":        { "sheet": "move.png","cols": 2, "rows": 2, "duration": 70000000 },
+  "heightpunch": { "sheet": "heightpunch.png","cols": 1, "rows": 1, "duration": 85000000 }
+}

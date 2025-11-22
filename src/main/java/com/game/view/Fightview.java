@@ -253,4 +253,8 @@ public class Fightview {
     }
 
     public Canvas getCanvas() { return canvas; }
+
+
+
+    
 }
