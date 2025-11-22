@@ -229,19 +229,19 @@ public class Fightview {
 
     private void drawPlayerHitboxes(PlayerView pv, Player p, double groundY) {
         Rectangle2D hurt = pv.getHurtboxOnScreen(groundY);
-        if (hurt != null) { gc.setStroke(Color.BLUE); gc.setLineWidth(5); gc.strokeRect(hurt.getMinX(), hurt.getMinY(), hurt.getWidth(), hurt.getHeight()); }
+        if (hurt != null) { gc.setStroke(Color.TRANSPARENT); gc.setLineWidth(5); gc.strokeRect(hurt.getMinX(), hurt.getMinY(), hurt.getWidth(), hurt.getHeight()); }
         if (p.isAttacking()) { 
             Rectangle2D hit = pv.getHitboxOnScreen(groundY); 
-            if (hit != null) { gc.setStroke(Color.RED); gc.setLineWidth(5); gc.strokeRect(hit.getMinX(), hit.getMinY(), hit.getWidth(), hit.getHeight()); } 
+            if (hit != null) { gc.setStroke(Color.TRANSPARENT); gc.setLineWidth(5); gc.strokeRect(hit.getMinX(), hit.getMinY(), hit.getWidth(), hit.getHeight()); } 
         }
     }
 
     private void drawBotHitboxes(BotView bv, Bot b, double groundY) {
         Rectangle2D hurt = bv.getHurtboxOnScreen(groundY);
-        if (hurt != null) { gc.setStroke(Color.BLUE); gc.setLineWidth(5); gc.strokeRect(hurt.getMinX(), hurt.getMinY(), hurt.getWidth(), hurt.getHeight()); }
+        if (hurt != null) { gc.setStroke(Color.TRANSPARENT); gc.setLineWidth(5); gc.strokeRect(hurt.getMinX(), hurt.getMinY(), hurt.getWidth(), hurt.getHeight()); }
         if (b.isAttacking()) { 
             Rectangle2D hit = bv.getHitboxOnScreen(groundY); 
-            if (hit != null) { gc.setStroke(Color.RED); gc.setLineWidth(5); gc.strokeRect(hit.getMinX(), hit.getMinY(), hit.getWidth(), hit.getHeight()); } 
+            if (hit != null) { gc.setStroke(Color.TRANSPARENT); gc.setLineWidth(5); gc.strokeRect(hit.getMinX(), hit.getMinY(), hit.getWidth(), hit.getHeight()); } 
         }
     }
 
