@@ -4,6 +4,6 @@
 .vscode/launch.json
 GameTest.java
 /pom.xml
-target/
+/target/*
 !/target/reports/
-!/target/reports/apidocs/com/game
+!/target/reports/apidocs/

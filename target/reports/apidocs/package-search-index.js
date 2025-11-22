@@ -1,1 +1,0 @@
-packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html"},{"l":"com.game"},{"l":"com.game.core"},{"l":"com.game.main"},{"l":"com.game.menu"},{"l":"com.game.model"},{"l":"com.game.sound"},{"l":"com.game.test"},{"l":"com.game.view"}];updateSearchResults();
