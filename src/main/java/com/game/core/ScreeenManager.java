@@ -98,9 +98,9 @@ public class ScreeenManager {
         rulesBtn.setStyle("-fx-background-color: transparent;");
         rulesBtn.setOnAction(e -> showRules());
 
-        // Bouton Settings
+        // ----- BOUTON SETTINGS -----
         Button settingsBtn = new Button();
-        Image settingsImg = Main.loadImage("/image/Settings_Btn.png");
+        Image settingsImg = Main.loadImage("/image/settings_Btn.png");
         if (settingsImg != null) {
             ImageView settingsIv = new ImageView(settingsImg);
             settingsIv.setPreserveRatio(true);
@@ -110,12 +110,58 @@ public class ScreeenManager {
             settingsBtn.setText("Settings");
         }
         settingsBtn.setStyle("-fx-background-color: transparent;");
+        settingsBtn.setOnAction(e -> showSettings());
 
         // Assemblage
         menuBox.getChildren().addAll(soloBtn, twoPlayersBtn, rulesBtn, settingsBtn);
         root.getChildren().add(menuBox);
 
         System.out.println("Affichage du MENU principal (Solo, 2Players, Rules et Settings).");
+    }
+
+    // ----- Affiche le menu des paramètres -----
+    public void showSettings() {
+        clearScreen();
+
+        // ----- FOND D'ÉCRAN -----
+        Image bgMenuImg = Main.loadImage("/image/Background.png"); 
+        if (bgMenuImg != null) {
+            ImageView bgMenuIv = new ImageView(bgMenuImg);
+            bgMenuIv.setPreserveRatio(true);
+            bgMenuIv.setFitWidth(1900);
+            bgMenuIv.setFitHeight(1080);
+            bgMenuIv.setMouseTransparent(true);
+            root.getChildren().add(bgMenuIv);
+        }
+
+        // ----- CONTENEUR PRINCIPAL -----
+        VBox settingsBox = new VBox(40);
+        settingsBox.setAlignment(Pos.CENTER);
+
+        // ----- TITRE -----
+        Label title = new Label("SETTINGS");
+        title.setStyle("-fx-font-size: 50px; -fx-text-fill: black; -fx-font-weight: bold;");
+
+        // ----- BOUTON MUTE -----
+        Button muteBtn = new Button("Mute");
+        muteBtn.setStyle("-fx-font-size: 30px;");
+        muteBtn.setOnAction(e -> System.out.println("Mute (fonctionnel plus tard)"));
+
+        // ----- BOUTON DEMUTE -----
+        Button deMuteBtn = new Button("Demute");
+        deMuteBtn.setStyle("-fx-font-size: 30px;");
+        deMuteBtn.setOnAction(e -> System.out.println("Demute (fonctionnel plus tard)"));
+
+        // ----- BOUTON BACK -----
+        Button backBtn = new Button("Back");
+        backBtn.setStyle("-fx-font-size: 30px;");
+        backBtn.setOnAction(e -> showMenu());
+
+        // ----- ASSEMBLAGE -----
+        settingsBox.getChildren().addAll(title, muteBtn, deMuteBtn, backBtn);
+        root.getChildren().add(settingsBox);
+
+        System.out.println("Affichage du menu SETTINGS.");
     }
 
 

@@ -164,13 +164,69 @@ public class PlayerView {
 }
 
 
+// nv hitbox en fonction du type d'attaque
 public Rectangle2D getHitboxOnScreen(double groundY) {
-    double width = 20 * scale;
-    double height = 50 * scale;
-    double x = player.getX();
-    double y = groundY - height - player.getY() * scale;
-    return new Rectangle2D(x, y, width, height);
+
+    if (!player.isAttacking() || player.getAttack() == null) return null;
+
+    String type = player.getAttack().getType();
+    double s = scale;
+
+    // Hitboxes adaptées au scale pour rester proches du corps
+    double width, height, offsetX, offsetY;
+
+    switch (type) {
+
+        case "punch" -> {
+            width = 20 * s;
+            height = 25 * s;
+            offsetX = 25 * s;
+            offsetY = -10 * s;
+        }
+
+        case "kick" -> {
+            width = 30 * s;
+            height = 20 * s;
+            offsetX = 35 * s;
+            offsetY = -5 * s;
+        }
+
+        case "heightpunch" -> {
+            width = 22 * s;
+            height = 35 * s;
+            offsetX = 20 * s;
+            offsetY = -40 * s;
+        }
+
+        case "heightkick" -> {
+            width = 32 * s;
+            height = 40 * s;
+            offsetX = 30 * s;
+            offsetY = -45 * s;
+        }
+
+        default -> {
+            width = 20 * s;
+            height = 25 * s;
+            offsetX = 25 * s;
+            offsetY = -10 * s;
+        }
+    }
+
+    double drawWidth = currentAnim.frameWidth * s;
+    double drawHeight = currentAnim.frameHeight * s;
+
+    double baseX = player.getX();
+    double baseY = groundY - drawHeight - player.getY() * s;
+
+    boolean facingLeft = player.getmoveleft();
+
+    double hitX = facingLeft ? baseX - offsetX - width : baseX + offsetX;
+    double hitY = baseY + offsetY;
+
+    return new Rectangle2D(hitX, hitY, width, height);
 }
+
 
 
 }
