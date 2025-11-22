@@ -88,9 +88,12 @@ public void setEffectVolume(double volume) {
 
     // Jouer un bruitage
     public void playSoundEffect(AudioClip soundEffect) {
-        soundEffect.setVolume(effectVolume);
-        soundEffect.play();
+    if (SoundManager.getInstance().isMuted()) {
+        return; // ne joue pas le son si mute
     }
+    soundEffect.setVolume(effectVolume);
+    soundEffect.play();
+}
 
     // Méthodes pour chaque bruitage
     public void playJumpEffect() {
