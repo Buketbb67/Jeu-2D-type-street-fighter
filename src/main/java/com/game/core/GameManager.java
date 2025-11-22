@@ -1,92 +1,112 @@
 package com.game.core;
 
 import com.game.model.Bot;
+import com.game.model.Fight;
 import com.game.model.Name;
 import com.game.model.Player;
 import com.game.view.Fightview;
 
-import javafx.animation.AnimationTimer;
 import javafx.scene.Scene;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 
 public class GameManager {
-
-    protected StackPane root; // Conteneur principal (servira a afficher la vue du combat)
-    protected Object selectedCharacter; // personnage sélectionné par le joueur
+    private Stage stage;
+    private Scene mainScene;
+    private StackPane root;
+    private ScreeenManager screenManager; // AJOUTER CETTE LIGNE
     
-    protected Fight currentFight; // instance pour logique de combat 
-    protected Stage stage; 
-    protected Scene mainScene; 
+    private boolean isMultiplayer = false;
+    private Player player1;
+    private Player player2;
+    private Bot bot;
+    private Fight fight;
+    private Fightview fightView;
 
-    protected Player player; 
-    protected Bot bot;
-    protected Fightview fightview;
+    // MODIFIER LE CONSTRUCTEUR
+    public GameManager(Stage stage, Scene mainScene, StackPane root, ScreeenManager screenManager) {
+        this.stage = stage;
+        this.mainScene = mainScene;
+        this.root = root;
+        this.screenManager = screenManager; // AJOUTER CETTE LIGNE
+    }
+
+    public void setScreenManager(ScreeenManager screenManager) {
+        this.screenManager = screenManager;
+    }
 
 
-    // constructeur 
-    public GameManager(Stage stage, Scene mainScene, StackPane root) {
-    this.stage = stage;
-    this.mainScene = mainScene;
-    this.root = root;
+    public void startGame(String selectedCharacter, boolean multiplayer) {
+        System.out.println("StartGame → perso=" + selectedCharacter + " | multi=" + multiplayer);
+        this.isMultiplayer = multiplayer;
+        root.getChildren().clear();
 
-    // --- Exemple de loop simple après l'initialisation ---
-    AnimationTimer gameLoop = new AnimationTimer() {
-        @Override
-        public void handle(long now) {
-            if (player != null && bot != null && fightview != null) {
-                player.update();
-                bot.update();
-                fightview.render();
+        Name playerName;
+        try {
+            playerName = Name.valueOf(selectedCharacter);
+        } catch (IllegalArgumentException e) {
+            playerName = Name.Aya;
+        }
 
-                if (player.getHealth() <= 0 || bot.getHealth() <= 0) {
-                    stop();
-                    fightview.showWinner(player.getHealth() > 0 ? "Player" : "Bot");
-                }
+        if (!isMultiplayer) {
+            // SOLO
+            player1 = new Player(playerName);
+            bot = new Bot(Name.Buket, 100, 20, 0, player1);
+            fightView = new Fightview(player1, bot);
+            fight = new Fight(player1, bot, fightView, stage, root, mainScene);
+        } else {
+            // MULTI
+            player1 = new Player(playerName);
+            player2 = new Player(Name.Buket);
+            fightView = new Fightview(player1, player2);
+            fight = new Fight(player1, player2, fightView, stage, root, mainScene);
+        }
+
+        // AJOUTER LE SCREEN MANAGER AU FIGHT
+        fight.setScreenManager(screenManager);
+
+        root.getChildren().add(fightView.getCanvas());
+        attachInput();
+        fight.startfight();
+    }
+
+    // AJOUTER CETTE MÉTHODE (optionnelle, mais utile)
+    public void returnToMenu() {
+        screenManager.showMenu();
+    }
+
+    private void attachInput() {
+        mainScene.setOnKeyPressed(this::handleKeyPressed);
+        mainScene.setOnKeyReleased(this::handleKeyReleased);
+    }
+
+    private void handleKeyPressed(KeyEvent e) {
+        KeyCode c = e.getCode();
+        // PLAYER1
+        switch (c) {
+            case Q, D, Z, A, E -> player1.handleOnClick(e);
+        }
+        // PLAYER2
+        if (isMultiplayer && player2 != null) {
+            switch (c) {
+                case LEFT, RIGHT, UP, DOWN, NUMPAD1, NUMPAD2 -> player2.handleOnClick(e);
             }
         }
-    };
-    gameLoop.start();
     }
 
-    /**
-     * Démarre une partie avec le personnage sélectionné.
-     * 
-     * @param selectedCharacter le personnage choisi
-     */
-    public void startGame(Object selectedCharacter) {
-    
-        this.selectedCharacter = selectedCharacter;
-        System.out.println("GameManager : démarrage de la partie avec le personnage : " + selectedCharacter);
-        
-        // création player et bot 
-        player = new Player(selectedCharacter);
-        bot = new Bot(Name.Buket, 100, 1000, 0, player); // bot par défaut pour l'instant
-
-        
-         // Créer Fightview
-        fightview = new Fightview(player, bot); // root est le StackPane où afficher le combat
-        
-        // initialiser la logique de combat 
-        currentFight = new Fight(player, bot, fightview, stage, root, mainScene);
-            
-        // Vider le root et afficher FightView
-        root.getChildren().clear();
-        root.getChildren().add(fightview.getCanvas()); // ou directement fightView s’il est un Node
-
-        // Démarrer le combat
-        currentFight.startfight();
+    private void handleKeyReleased(KeyEvent e) {
+        KeyCode c = e.getCode();
+        // PLAYER1
+        switch (c) {
+            case Q, D, Z, A, E -> player1.onKeyReleased(e);
+        }
+        // PLAYER2
+        if (isMultiplayer && player2 != null) {
+            switch (c) {
+                case LEFT, RIGHT, UP, DOWN, NUMPAD1, NUMPAD2 -> player2.onKeyReleased(e);
+            }
+        }
     }
-    
-        // Ici, plus tard : afficher la vraie FightView
-        // fightView = new FightView(root, fight);
-        // fightView.show();
-
-
-    public void handle(long now) {
-        fightview.update(now);  // met à jour les frames
-        fightview.render();     // redessine
-    }
-
-
-    }
+}

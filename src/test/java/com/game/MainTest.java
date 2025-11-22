@@ -1,6 +1,6 @@
 package com.game;
 
-import com.game.core.GameManager;
+import com.game.menu.Menu;
 
 import javafx.application.Application;
 import javafx.scene.Scene;
@@ -9,23 +9,19 @@ import javafx.stage.Stage;
 
 public class MainTest extends Application {
 
+    public static void main(String[] args) {
+        launch(args);
+    }
+
     @Override
-    public void start(Stage stage) {
+    public void start(Stage stage) throws Exception {
         StackPane root = new StackPane();
         Scene scene = new Scene(root, 800, 600);
 
-        GameManager gameManager = new GameManager(stage, scene, root);
+        Menu.showMenu(stage, root, scene);
 
-        // Sélection d’un personnage pour le test
-        Object selectedCharacter = "Chunkli";
-        gameManager.startGame(selectedCharacter);
-
+        stage.setTitle("Mon Jeu de Combat");
         stage.setScene(scene);
-        stage.setTitle("Test Fight");
         stage.show();
-    }
-
-    public static void main(String[] args) {
-        launch();
     }
 }

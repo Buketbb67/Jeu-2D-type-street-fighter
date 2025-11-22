@@ -26,6 +26,7 @@ public class Animation {
 
         this.framecount = columns * rows;
         this.frameDuration = frameDuration;
+        
     }
 
     public int getSX(int frame) {

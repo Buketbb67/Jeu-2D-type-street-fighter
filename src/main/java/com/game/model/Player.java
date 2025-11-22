@@ -14,58 +14,35 @@ public class Player extends Character {
     private final String spritePath;
     private AnimationManager animations;
 
+    
     public Player(Name name, int health, int x, int y) {
         this(name, health, x, y, "/default");
     }
 
     // constructeur pour GameManager
-    public Player(Object selectedCharacter) {
-        super(Name.Aya, 100, 100, 0); // valeurs par défaut temporaires
+    public Player(Name selected) {
+    super(selected, 100, 100, 0);
 
-        // On suppose que selectedCharacter est de type Name
-        Name name;
-        if (selectedCharacter instanceof Name) {
-            name = (Name) selectedCharacter;
-        } else {
-            name = Name.Aya;
-        }
-        this.name = name;
+    this.name = selected;
 
-        // Définir stats et sprite en fonction du personnage choisi
-        int health = 100;
-        int startX = 100;
-        float startY = 0;
-        String spritePath = "/default/";
+    //  valeur par défaut obligatoire
+    String path = "default";
 
-        switch (name) {
-            case Aya -> {
-                health = 100;
-                spritePath = "Ryu";
-            }
-            case Buket -> {
-                health = 100;
-                spritePath = "Sakura";
-            }
-            case Dims -> {
-                health = 100;
-                spritePath = "Terry";
-            }
-            case Theo -> {
-                health = 100;
-                spritePath = "Chunli";
-            }
-
-            default -> {
-            }
-        }
-
-        this.health = health;
-        this.positionX = startX;
-        this.positionY = startY;
-        this.movespeed = 5.0f;
-        this.spritePath = spritePath;
-        this.animations = new AnimationManager(spritePath);
+    //  switch
+    switch (selected) {
+        case Aya -> path = "Chunli";
+        case Buket -> path = "Sakura";
+        case Dims -> path = "Terry";
+        case Theo -> path = "Ryu";
     }
+
+    //  maintenant on assigne le final correctement
+    this.spritePath = path;
+
+    this.health = 100;
+    this.movespeed = 5.0f;
+    this.animations = new AnimationManager(spritePath);
+}
 
     public Player(Name name, int health, int x, int y, String spritePath) {
         super(name, health, x, y);
@@ -162,4 +139,7 @@ public class Player extends Character {
     public AnimationManager getAnimations() {
         return animations;
     }
+
+    
+
 }

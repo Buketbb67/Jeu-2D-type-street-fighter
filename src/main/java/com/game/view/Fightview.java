@@ -12,186 +12,245 @@ import javafx.scene.text.Font;
 
 public class Fightview {
 
-    // --- RESSOURCES ---
     private Image background;
-    protected PlayerView playerView; 
-    protected BotView botView;
-    protected Player player; 
-    protected Bot bot; 
+    protected PlayerView playerView1;
+    protected PlayerView playerView2; // joueur 2 pour multi
+    protected BotView botView;         // uniquement pour solo
 
-    // --- CANVAS ---
+    protected Player player;
+    protected Player player2;          // null si solo
+    protected Bot bot;                 // null si multi
+
     private Canvas canvas;
     private GraphicsContext gc;
 
-    // --- TEXTE / EVENEMENTS ---
     private Integer countdown = null;
     private String fightStartText = null;
     private String winnerText = null;
 
-    // Mode debug pour hitbox/hurtbox
     private boolean debug = true;
 
-    // --- CONSTRUCTEUR ---
+    // --- Constructeur SOLO ---
     public Fightview(Player player, Bot bot) {
         this.player = player;
         this.bot = bot;
-
-        this.playerView = new PlayerView(player);
+        this.playerView1 = new PlayerView(player);
         this.botView = new BotView(bot);
 
-        // Chargement du background
-       try {
-    this.background = new Image(getClass().getResourceAsStream("/image/Fight.png"));
-    if (this.background.isError()) {
-        System.out.println("ERREUR image : " + this.background.getException());
-    } else {
-        System.out.println("Background chargé : " + this.background.getWidth() + "x" + this.background.getHeight());
+        initCanvas();
+        initPositions();
     }
-} catch (Exception e) {
-    System.out.println("Fichier introuvable : /image/Fight.png");
-}
 
+    // --- Constructeur MULTI ---
+    public Fightview(Player player1, Player player2) {
+        this.player = player1;
+        this.player2 = player2;
+        this.playerView1 = new PlayerView(player);
+        this.playerView2 = new PlayerView(player2);
+
+        initCanvas();
+        initPositions();
+    }
+
+    // --- Initialisation du canvas ---
+    private void initCanvas() {
+        try {
+            this.background = new Image(getClass().getResourceAsStream("/image/Fight.png"));
+        } catch (Exception e) {
+            System.out.println("Fichier introuvable : /image/Fight.png");
+        }
 
         this.canvas = new Canvas(1900, 1080);
         this.gc = canvas.getGraphicsContext2D();
     }
 
-    // --- AFFICHAGE PRINCIPAL ---
+    // --- Positions initiales pour player/bot ou player1/player2 ---
+    private void initPositions() {
+        double canvasWidth = canvas.getWidth();
+        double groundY = canvas.getHeight() - 50;
+
+        int canvasW = (int) this.getCanvas().getWidth();
+
+        if (bot != null) {
+            // SOLO
+            player.setX(100);
+            player.setY(0);
+            bot.setX(canvasW - 200); // casté en int
+            bot.setY(0);
+        } else if (player2 != null) {
+            // MULTI
+            player.setX(100);
+            player.setY(0);
+            player2.setX(canvasW - 200);
+            player2.setY(0);
+        }
+    }
+    // --- Rendu principal ---
     public void render() {
+        gc.clearRect(0, 0, canvas.getWidth(), canvas.getHeight());
 
-    gc.clearRect(0, 0, canvas.getWidth(), canvas.getHeight());
+        if (background != null) {
+            gc.drawImage(background, 0, 0, canvas.getWidth(), canvas.getHeight());
+        }
 
-    if (background != null) {
-        gc.drawImage(background, 0, 0, canvas.getWidth(), canvas.getHeight());
+        double groundY = canvas.getHeight() - 50;
+
+        if (bot != null) {
+            // SOLO
+            playerView1.render(gc, groundY);
+            botView.render(gc, groundY);
+        } else if (player2 != null) {
+            // MULTI
+            playerView1.render(gc, groundY);
+            playerView2.render(gc, groundY);
+        }
+
+        drawHealthBar();
+        if (countdown != null) drawCountdown();
+        if (fightStartText != null) drawFightStart();
+        if (winnerText != null) drawWinner();
+        if (debug) drawHitboxes();
     }
 
-    // SOL RÉEL EN BAS
-    double groundY = canvas.getHeight() - 50;
-
-    playerView.render(gc, groundY);
-    botView.render(gc, groundY);
-
-    drawHealthBar();
-
-    if (countdown != null) drawCountdown();
-    if (fightStartText != null) drawFightStart();
-    if (winnerText != null) drawWinner();
-    if (debug) drawHitboxes();
-}
-
-    // --- BARRES DE VIE ---
+    // --- Barre de vie ---
     private void drawHealthBar() {
-        // Joueur
-        gc.setFill(Color.BLUE);
-        gc.fillRect(50, 20, player.getHealth() * 4, 20);
-        gc.setFill(Color.WHITE);
-        gc.setFont(Font.font(18));
-        gc.fillText("PLAYER " + player.getHealth(), 50, 60);
+        double offsetY = 40;
+        double screenWidth = canvas.getWidth();
 
-        // Bot
-        gc.setFill(Color.BLUE);
-        gc.fillRect(800 - 50 - bot.getHealth() * 4, 20, bot.getHealth() * 2, 20);
+        gc.setFont(Font.font("Consolas", 22));
+
+       // 1
+        double p1Width = player.getHealth() * 4;
+
+        gc.setFill(Color.web("#005A9C"));
+        gc.fillRect(48, offsetY, p1Width, 26);
+
+        gc.setStroke(Color.WHITE);
+        gc.setLineWidth(4);
+        gc.strokeRect(48, offsetY, 400, 26);
+
         gc.setFill(Color.WHITE);
-        gc.fillText("BOT " + bot.getHealth(), 800 - 150, 60);
+        gc.fillText("PLAYER 1 : " + player.getHealth(), 50, offsetY + 50);
+
+         // 2
+        double p2HealthWidth;
+        String label;
+
+        if (bot != null) {
+            p2HealthWidth = bot.getHealth() * 4;
+            label = "BOT : " + bot.getHealth();
+        } else {
+            p2HealthWidth = player2.getHealth() * 4;
+            label = "PLAYER 2 : " + player2.getHealth();
+        }
+
+        double p2X = screenWidth - 48 - 400;
+
+        gc.setFill(Color.web("#005A9C"));
+        gc.fillRect(p2X + (400 - p2HealthWidth), offsetY, p2HealthWidth, 26);
+
+        gc.setStroke(Color.WHITE);
+        gc.setLineWidth(4);
+        gc.strokeRect(p2X, offsetY, 400, 26);
+
+        gc.setFill(Color.WHITE);
+        gc.fillText(label, p2X, offsetY + 50);
+
+   
+        gc.setFill(Color.BLUE);
+        gc.setFont(Font.font("Monospaced", 50));
+        gc.fillText("VS", (screenWidth / 2) - 25, offsetY + 40);
     }
 
-    // --- COMPTE À REBOURS ---
-  
 
-    public void showCountdown(int seconds) {
-        this.countdown = seconds;
-
-        new Thread(() -> {
-            try {
-                while (countdown > 0) {
-                    Thread.sleep(1000);
-                    countdown--;
-                }
-                Thread.sleep(500);
-                countdown = null;   // ÉTEINT le compte à rebours
-                showFightStart();   // Lance FIGHT !
-            } catch (Exception ignored) {}
-        }).start();
-    }
-
-
-
-
+    // --- Countdown, Fight Start, Winner ---
     private void drawCountdown() {
-        gc.setFill(Color.BLACK);
-        gc.setFont(Font.font(80));
-        gc.fillText(countdown.toString(), 380, 250);
+        if (countdown == null) return;
+
+        gc.setFill(Color.WHITE);
+        gc.setStroke(Color.web("#005A9C"));
+        gc.setLineWidth(6);
+
+        gc.setFont(Font.font("Consolas", 150));
+
+        String txt = countdown.toString();
+
+        double x = canvas.getWidth() / 2 - 40;
+        double y = canvas.getHeight() / 2;
+
+        gc.fillText(txt, x, y);
+        gc.strokeText(txt, x, y);
     }
 
-    // --- TEXTE "FIGHT !" ---
-    public void showFightStart() {
-        this.fightStartText = "FIGHT !";
 
-        // Disparaît après 0.8s
-        new Thread(() -> {
-            try { Thread.sleep(800); } catch (Exception ignored) {}
-            fightStartText = null;
-        }).start();
+    public void showCountdown(Integer seconds) { 
+        this.countdown = seconds; 
     }
 
-    private void drawFightStart() {
-        gc.setFill(Color.BLACK);
-        gc.setFont(Font.font(60));
-        gc.fillText(fightStartText, 320, 250);
-    }
-
-    // --- TEXTE GAGNANT ---
-    public void showWinner(String winner) {
-        this.winnerText = winner + " wins !";
-    }
-
-    private void drawWinner() {
-        gc.setFill(Color.BLACK);
-        gc.setFont(Font.font(60));
-        gc.fillText(winnerText, 240, 300);
-    }
-
-    // --- HITBOXES DEBUG ---
-    private void drawHitboxes() {
-        // Player hurtbox
-        Rectangle2D pHurt = player.getHurtbox();
-        if (pHurt != null) {
-            gc.setStroke(Color.BLUE);
-            gc.setLineWidth(5);
-            gc.strokeRect(pHurt.getMinX(), pHurt.getMinY(), pHurt.getWidth(), pHurt.getHeight());
-        }
-
-        // Player hitbox
-        Rectangle2D pHit = player.getHitbox();
-        if (pHit != null) {
-            gc.setStroke(Color.RED);
-            gc.setLineWidth(5);
-            gc.strokeRect(pHit.getMinX(), pHit.getMinY(), pHit.getWidth(), pHit.getHeight());
-        }
-
-        // Bot hurtbox
-        Rectangle2D bHurt = bot.getHurtbox();
-        if (bHurt != null) {
-            gc.setStroke(Color.BLUE);
-            gc.strokeRect(bHurt.getMinX(), bHurt.getMinY(), bHurt.getWidth(), bHurt.getHeight());
-        }
-
-        // Bot hitbox
-        Rectangle2D bHit = bot.getHitbox();
-        if (bHit != null) {
-            gc.setStroke(Color.RED);
-            gc.strokeRect(bHit.getMinX(), bHit.getMinY(), bHit.getWidth(), bHit.getHeight());
-        }
-    }
-
-    // --- ACCÈS AU CANVAS ---
-    public Canvas getCanvas() {
-        return canvas;
-    }
-    public void update(long now) { //declencher le mouvement 
-        playerView.update(now);
-        botView.update(now);
+    // --- FIGHT ! ---
+    public void showFightStart(String text) { 
+    this.fightStartText = text; 
 }
 
 
+   private void drawFightStart() {
+    if (fightStartText == null) return;
+
+    gc.setFill(Color.WHITE);
+    gc.setStroke(Color.web("#005A9C"));
+    gc.setLineWidth(8);
+    gc.setFont(Font.font("Consolas", 130));
+
+    double x = canvas.getWidth() / 2 - 180;
+    double y = canvas.getHeight() / 2;
+
+    gc.fillText(fightStartText, x, y);
+    gc.strokeText(fightStartText, x, y);
+}
+
+
+
+
+    private void drawWinner() { 
+        if (winnerText != null) {
+            gc.setFill(Color.BLACK);
+            gc.setFont(Font.font(60));
+            gc.fillText(winnerText, 240, 300);
+        }
+    }
+
+    // --- Hitboxes pour debug ---
+    private void drawHitboxes() {
+        double groundY = canvas.getHeight() - 50;
+        if (playerView1 != null) drawPlayerHitboxes(playerView1, player, groundY);
+        if (botView != null) drawBotHitboxes(botView, bot, groundY);
+        if (playerView2 != null) drawPlayerHitboxes(playerView2, player2, groundY);
+    }
+
+    private void drawPlayerHitboxes(PlayerView pv, Player p, double groundY) {
+        Rectangle2D hurt = pv.getHurtboxOnScreen(groundY);
+        if (hurt != null) { gc.setStroke(Color.TRANSPARENT); gc.setLineWidth(5); gc.strokeRect(hurt.getMinX(), hurt.getMinY(), hurt.getWidth(), hurt.getHeight()); }
+        if (p.isAttacking()) { 
+            Rectangle2D hit = pv.getHitboxOnScreen(groundY); 
+            if (hit != null) { gc.setStroke(Color.TRANSPARENT); gc.setLineWidth(5); gc.strokeRect(hit.getMinX(), hit.getMinY(), hit.getWidth(), hit.getHeight()); } 
+        }
+    }
+
+    private void drawBotHitboxes(BotView bv, Bot b, double groundY) {
+        Rectangle2D hurt = bv.getHurtboxOnScreen(groundY);
+        if (hurt != null) { gc.setStroke(Color.TRANSPARENT); gc.setLineWidth(5); gc.strokeRect(hurt.getMinX(), hurt.getMinY(), hurt.getWidth(), hurt.getHeight()); }
+        if (b.isAttacking()) { 
+            Rectangle2D hit = bv.getHitboxOnScreen(groundY); 
+            if (hit != null) { gc.setStroke(Color.TRANSPARENT); gc.setLineWidth(5); gc.strokeRect(hit.getMinX(), hit.getMinY(), hit.getWidth(), hit.getHeight()); } 
+        }
+    }
+
+    // --- Update frames ---
+    public void update(long now) {
+        if (playerView1 != null) playerView1.update(now);
+        if (playerView2 != null) playerView2.update(now);
+        if (botView != null) botView.update(now);
+    }
+
+    public Canvas getCanvas() { return canvas; }
 }

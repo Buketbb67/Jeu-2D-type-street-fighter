@@ -4,6 +4,7 @@ import com.game.model.Animation;
 import com.game.model.AnimationManager;
 import com.game.model.Bot;
 
+import javafx.geometry.Rectangle2D;
 import javafx.scene.canvas.GraphicsContext;
 
 public class BotView {
@@ -15,7 +16,7 @@ public class BotView {
     private int frame = 0;
     private long last = 0;
 
-    private final double scale = 1.5;
+    private final double scale = 5;
 
     // Durées des animations
     private final long ATTACK_FRAME_TIME = 120_000_000;
@@ -116,5 +117,82 @@ public class BotView {
                     drawX, drawY, drawWidth, drawHeight);
         }
     }
+
+    public Rectangle2D getHurtboxOnScreen(double groundY) {
+    if (currentAnim == null) return null;
+
+    double drawWidth = currentAnim.frameWidth * scale;
+    double drawHeight = currentAnim.frameHeight * scale;
+
+    double drawX = bot.getX();
+    double drawY = groundY - drawHeight - bot.getY() * scale;
+
+    return new Rectangle2D(drawX, drawY, drawWidth, drawHeight);
+}
+
+
+// nv hitbox en fonction du type d'attaque
+public Rectangle2D getHitboxOnScreen(double groundY) {
+
+    if (!bot.isAttacking() || bot.getAttack() == null) return null;
+
+    String type = bot.getAttack().getType();
+    double s = scale;
+
+    double width, height, offsetX, offsetY;
+
+    switch (type) {
+
+        case "punch" -> {
+            width = 20 * s;
+            height = 25 * s;
+            offsetX = 25 * s;
+            offsetY = -10 * s;
+        }
+
+        case "kick" -> {
+            width = 30 * s;
+            height = 20 * s;
+            offsetX = 35 * s;
+            offsetY = -5 * s;
+        }
+
+        case "heightpunch" -> {
+            width = 22 * s;
+            height = 35 * s;
+            offsetX = 20 * s;
+            offsetY = -40 * s;
+        }
+
+        case "heightkick" -> {
+            width = 32 * s;
+            height = 40 * s;
+            offsetX = 30 * s;
+            offsetY = -45 * s;
+        }
+
+        default -> {
+            width = 20 * s;
+            height = 25 * s;
+            offsetX = 25 * s;
+            offsetY = -10 * s;
+        }
+    }
+
+    double drawWidth = currentAnim.frameWidth * s;
+    double drawHeight = currentAnim.frameHeight * s;
+
+    double baseX = bot.getX();
+    double baseY = groundY - drawHeight - bot.getY() * s;
+
+    boolean facingLeft = bot.getmoveleft();
+
+    double hitX = facingLeft ? baseX - offsetX - width : baseX + offsetX;
+    double hitY = baseY + offsetY;
+
+    return new Rectangle2D(hitX, hitY, width, height);
+}
+
+
 
 }

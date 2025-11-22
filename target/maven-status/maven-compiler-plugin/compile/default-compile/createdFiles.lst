@@ -1,8 +1,6 @@
 com/game/model/AnimationManager$1.class
 com/game/core/GameManager.class
-com/game/core/Fight$1.class
 com/game/view/BotView.class
-com/game/core/Fight.class
 com/game/model/Fight$1.class
 com/game/menu/Menu$1.class
 com/game/core/GameManager$1.class
@@ -26,7 +24,8 @@ com/game/model/MapType.class
 com/game/core/ScreeenManager.class
 com/game/test/GameTestMain$1.class
 com/game/model/Bot.class
+com/game/model/Gamepad.class
 com/game/view/Fightview.class
-com/game/menu/Menu.class
 com/game/model/Skin.class
+com/game/menu/Menu.class
 com/game/menu/Menu$2.class

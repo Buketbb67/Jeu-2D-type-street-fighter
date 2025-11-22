@@ -14,11 +14,10 @@ public class Sound {
     protected AudioClip jumpSound;
     protected AudioClip kickSound;
     protected AudioClip punchSound;
-    protected AudioClip gameOver;
     protected AudioClip winSound;
 
     // Musique en cours
-    protected MediaPlayer soundPlaying;
+    public MediaPlayer soundPlaying;
 
     // Volumes
     protected double musicVolume = 0.5;
@@ -34,12 +33,28 @@ public class Sound {
         musicMenu = new MediaPlayer(new Media(getClass().getResource("/sound/musicMenu.mp3").toString()));
         musicFight = new MediaPlayer(new Media(getClass().getResource("/sound/musicFight.mp3").toString()));
 
-        gameOver = new AudioClip(getClass().getResource("/sound/gameOver.mp3").toString());
         winSound = new AudioClip(getClass().getResource("/sound/winSound.mp3").toString());
         jumpSound = new AudioClip(getClass().getResource("/sound/jumpSound.wav").toString());
         kickSound = new AudioClip(getClass().getResource("/sound/kickSound.wav").toString());
         punchSound = new AudioClip(getClass().getResource("/sound/punchSound.wav").toString());
     }
+
+    // Getter
+    public double getMusicVolume() {
+        return musicVolume;
+    }
+
+// Setter
+public void setMusicVolume(double volume) {
+    if (volume < 0) volume = 0;
+    if (volume > 1) volume = 1;
+    musicVolume = volume;
+
+    // mettre à jour le volume de la musique en cours
+    if (soundPlaying != null) {
+        soundPlaying.setVolume(musicVolume);
+    }
+}
 
     // Jouer une musique (arrête l'ancienne si besoin)
     public void playMusic(MediaPlayer music) {
@@ -83,11 +98,13 @@ public class Sound {
         playSoundEffect(punchSound);
     }
 
-    public void playGameOverEffect() {
-        playSoundEffect(gameOver);
-    }
-
     public void playWinEffect() {
         playSoundEffect(winSound);
     }
+
+    // getter 
+    public MediaPlayer getSoundPlaying() {
+        return soundPlaying;
+    }
+
 }

@@ -13,7 +13,7 @@ public abstract class Character {
     protected float height;
     protected float width;
 
-    protected int positionX;
+    protected float positionX;
     protected float positionY;
     protected float velocityX;
     protected float velocityY = 0;
@@ -61,7 +61,7 @@ public abstract class Character {
         this.movespeed = 3.0f;
     }
 
-    public int getX() {
+    public float getX() {
         return positionX;
     }
 
@@ -127,29 +127,33 @@ public abstract class Character {
 
 
     public void updatePosition() {
+    positionY += velocityY;
 
-        positionY += velocityY;
-
-        // limite haute 
-        if (positionY > MAX_JUMP_HEIGHT) {
-            positionY = MAX_JUMP_HEIGHT;
-        }
-
-        // toucher le sol
-        if (positionY <= GROUND_LEVEL) {
-            positionY = GROUND_LEVEL;
-            onground = true;
-            isjumping = false;
-            velocityY = 0;
-
-            if (!moveright && !moveleft && !isattacking) {
-                state = State.IDLE;
-            }
-        }
-
-        
-        positionX += velocityX;
+    // limite haute 
+    if (positionY > MAX_JUMP_HEIGHT) {
+        positionY = MAX_JUMP_HEIGHT;
     }
+
+    // toucher le sol
+    if (positionY <= GROUND_LEVEL) {
+        positionY = GROUND_LEVEL;
+        onground = true;
+        isjumping = false;
+        velocityY = 0;
+
+        if (!moveright && !moveleft && !isattacking) {
+            state = State.IDLE;
+        }
+    }
+
+    positionX += velocityX;
+
+    // Limite horizontale (empêcher de sortir de l'écran)
+    float screenWidth = 1090; // largeur du canvas
+    if (positionX < 0) positionX = 0;
+    if (positionX + width > screenWidth) positionX = (int)(screenWidth - width);
+}
+
 
 
     public void startAttack(String attackType) {

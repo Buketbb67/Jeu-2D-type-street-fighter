@@ -9,12 +9,12 @@ public class Attack {
    private boolean speedkick;
    private String currentType = "";
 
-   protected float punchDamage = 10.0f;
-   protected float kickDamage = 15.0f;
-   protected float heightkickDamage = 20.0f;
-   protected float heightpunchDamage = 12.0f;
-   protected float speedkickDamage = 18.0f;
-   protected float speedpunchDamage = 14.0f;
+   protected float punchDamage = 2.0f;
+   protected float kickDamage = 2.0f;
+   protected float heightkickDamage = 6.0f;
+   protected float heightpunchDamage = 6.0f;
+   protected float speedkickDamage = 10.0f;
+   protected float speedpunchDamage = 10.0f;
 
     private long attackStartTime;
     private final long attackDuration = 250;

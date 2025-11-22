@@ -4,6 +4,7 @@ import com.game.model.Animation;
 import com.game.model.AnimationManager;
 import com.game.model.Player;
 
+import javafx.geometry.Rectangle2D;
 import javafx.scene.canvas.GraphicsContext;
 
 public class PlayerView {
@@ -148,6 +149,84 @@ public class PlayerView {
                     drawX, drawY, drawWidth, drawHeight);
         }
     }
+
+    public Rectangle2D getHurtboxOnScreen(double groundY) {
+    if (currentAnim == null) return null;
+
+    double drawWidth = currentAnim.frameWidth * scale;
+    double drawHeight = currentAnim.frameHeight * scale;
+
+    double drawX = player.getX();
+    double drawY = groundY - drawHeight - player.getY() * scale;
+
+    // Hurtbox = toute la largeur du personnage, hauteur = tout le sprite
+    return new Rectangle2D(drawX, drawY, drawWidth, drawHeight);
+}
+
+
+// nv hitbox en fonction du type d'attaque
+public Rectangle2D getHitboxOnScreen(double groundY) {
+
+    if (!player.isAttacking() || player.getAttack() == null) return null;
+
+    String type = player.getAttack().getType();
+    double s = scale;
+
+    // Hitboxes adaptées au scale pour rester proches du corps
+    double width, height, offsetX, offsetY;
+
+    switch (type) {
+
+        case "punch" -> {
+            width = 20 * s;
+            height = 25 * s;
+            offsetX = 25 * s;
+            offsetY = -10 * s;
+        }
+
+        case "kick" -> {
+            width = 30 * s;
+            height = 20 * s;
+            offsetX = 35 * s;
+            offsetY = -5 * s;
+        }
+
+        case "heightpunch" -> {
+            width = 22 * s;
+            height = 35 * s;
+            offsetX = 20 * s;
+            offsetY = -40 * s;
+        }
+
+        case "heightkick" -> {
+            width = 32 * s;
+            height = 40 * s;
+            offsetX = 30 * s;
+            offsetY = -45 * s;
+        }
+
+        default -> {
+            width = 20 * s;
+            height = 25 * s;
+            offsetX = 25 * s;
+            offsetY = -10 * s;
+        }
+    }
+
+    double drawWidth = currentAnim.frameWidth * s;
+    double drawHeight = currentAnim.frameHeight * s;
+
+    double baseX = player.getX();
+    double baseY = groundY - drawHeight - player.getY() * s;
+
+    boolean facingLeft = player.getmoveleft();
+
+    double hitX = facingLeft ? baseX - offsetX - width : baseX + offsetX;
+    double hitY = baseY + offsetY;
+
+    return new Rectangle2D(hitX, hitY, width, height);
+}
+
 
 
 }
