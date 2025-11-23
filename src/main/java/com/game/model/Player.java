@@ -37,13 +37,13 @@ public class Player extends Character {
 
         this.spritePath = path;
         this.health = 100;
-        this.movespeed = 3.0f;
+        this.movespeed = 5.0f;
         this.animations = new AnimationManager(spritePath);
     }
 
     public Player(Name name, int health, int x, int y, String spritePath) {
         super(name, health, x, y);
-        this.movespeed = 3.0f;
+        this.movespeed = 5.0f;
         this.spritePath = spritePath;
         this.animations = new AnimationManager(spritePath);
     }
@@ -61,7 +61,7 @@ public class Player extends Character {
         if (keysPressed.contains(code)) return;
         keysPressed.add(code);
         
-        System.out.println("[Player] Touche ajoutee: " + code + ", Total touches: " + keysPressed.size());
+        System.out.println("Touche ajoutee: " + code + ", Total touches: " + keysPressed.size());
 
         // Gestion du saut avec toutes les touches possibles
         if (gp != null && code == gp.jump) {
@@ -83,7 +83,7 @@ public class Player extends Character {
     public void updatePlayer() {
         Gamepad gp = getGamepad();
         if (gp == null) {
-            System.err.println("[Player] ERREUR: Gamepad null dans updatePlayer");
+            System.err.println("ERREUR: Gamepad null dans updatePlayer");
             return;
         }
         
