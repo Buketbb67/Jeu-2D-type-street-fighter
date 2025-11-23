@@ -25,6 +25,7 @@ public abstract class Character {
     protected final float GRAVITY_FORCE = -0.20f;
     protected final float MAX_JUMP_HEIGHT = 60f;
 
+    protected float screenWidth = 1900f; // valeur par défaut
 
     protected long jumpStartTime = 0;
     protected final long MAX_HOLD_TIME = 120; // maintien max en ms
@@ -38,17 +39,19 @@ public abstract class Character {
     protected float movespeed = 0;
     protected State state = State.IDLE;
 
+    protected Gamepad gamepad;
+
     protected final float GROUND_LEVEL = 0; // le sol
 
     protected boolean facingRight = true; // le perso regarde à droite 
     
     // taille hitbox d'attaque 
-    protected float attackWidth = 50f; 
-    protected float attackHeight = 40f; 
+    protected float attackWidth = 170f; 
+    protected float attackHeight = 120f; 
 
     // l'endroit d'apparition de la hitbox de l'attaque par rapport 
-    protected float attackOffsetX = 30f;
-    protected float attackOffsetY = 20f; 
+    protected float attackOffsetX = 120f;
+    protected float attackOffsetY = 80f; 
 
     public Character(Name name, int health, int x, int y) {
         this.name = name;
@@ -56,10 +59,13 @@ public abstract class Character {
         this.positionY = y;
         this.health = health;
         this.attack = new Attack();
-        this.width = 50;
-        this.height = 100;
+        this.width = 90;
+        this.height = 90;
         this.movespeed = 3.0f;
     }
+    public Name getName() {
+        return name;
+}
 
     public float getX() {
         return positionX;
@@ -149,7 +155,7 @@ public abstract class Character {
     positionX += velocityX;
 
     // Limite horizontale (empêcher de sortir de l'écran)
-    float screenWidth = 1090; // largeur du canvas
+    float screenWidth = 1600; // largeur du canvas
     if (positionX < 0) positionX = 0;
     if (positionX + width > screenWidth) positionX = (int)(screenWidth - width);
 }
@@ -285,6 +291,14 @@ public abstract class Character {
 
     return new Rectangle2D(hitboxhorizontal, hitboxvertical, attackWidth, attackHeight);
 
+    }
+
+    public Gamepad getGamepad() {
+        return gamepad;
+    }
+
+    public void setGamepad(Gamepad gamepad) {
+        this.gamepad = gamepad;
     }
 
 }

@@ -11,23 +11,34 @@ public class Bot extends Character {
     protected State state;
     protected Player player;
 
-    private final String spritePath = "Ryu"; // le perso par défaut est Ryu 
+    private final String spritePath;  // 
     private AnimationManager animations;
 
     protected long lastDecisionTime = 0;
-    protected static final long DECISION_INTERVAL = 200; // 5 décisions par seconde
+    protected static final long DECISION_INTERVAL = 200;
 
-    public boolean hasAlreadyHit = false; // pour éviter de toucher plusieurs fois par attaque
+    public boolean hasAlreadyHit = false;
 
-    // Constructeur
+    // constructeur avec name
     public Bot(Name name, int health, int x, int y, Player player) {
         super(name, health, x, y);
         this.attack = new Attack();
         this.state = State.IDLE;
         this.player = player;
-        this.movespeed = 5.0f;
+        this.movespeed = 5f;
+        
+        
+        String path = "default";
+        
+        switch (name) {
+            case Aya -> path = "Chunli";
+            case Buket -> path = "Sakura";
+            case Dims -> path = "Terry";
+            case Theo -> path = "Ryu";
+        }
+        
+        this.spritePath = path;
         this.animations = new AnimationManager(spritePath);
-
     }
 
     // Le bot réagit aux actions du joueur
@@ -68,13 +79,12 @@ public class Bot extends Character {
             return true;
         }
 
-
         return false;
     }
 
     // Calculer distance entre bot et player
     private float distanceToPlayer() {
-        return Math.abs(player.getX() - this.getX()); // distance absolue
+        return Math.abs(player.getX() - this.getX());
     }
 
     // Attaque en fonction de la distance
@@ -91,15 +101,13 @@ public class Bot extends Character {
         // Joueur à portée → attaque stratégique
         int chance = random.nextInt(100);
         if (chance < 80) {
-            System.out.println(chance);
-            if (distance < 50) attack.goPunch();            // très proche
-            else if (distance < 70) startAttack("kick");       // proche
-            else if (distance < 90) startAttack("speedpunch"); // distance moyenne
+            if (distance < 50) attack.goPunch();
+            else if (distance < 70) startAttack("kick");
+            else if (distance < 90) startAttack("speedpunch");
             else if (distance < 110) startAttack("speedkick");
             else if (distance < 130) startAttack("heightpunch");
             else startAttack("heightkick");
         } else {
-            // 20% du temps → attaque aléatoire
             chooserandomattack();
         }
 
@@ -135,9 +143,9 @@ public class Bot extends Character {
 
     // Décider d'une attaque aléatoire
     public void chooserandomattack() {
-        if (state == State.ATTACK && attackIsActive()) return; // une attaque est déjà en cours
+        if (state == State.ATTACK && attackIsActive()) return;
 
-        int proba = random.nextInt(6); // choisir une attaque parmi 6
+        int proba = random.nextInt(6);
         switch (proba) {
             case 0 -> startAttack("punch");
             case 1 -> startAttack("kick");
@@ -148,10 +156,8 @@ public class Bot extends Character {
         }
 
         state = State.ATTACK;
-        System.out.println("Le bot attaque avec un " + getCurrentAttackName());
     }
 
-    // Nom de l'attaque actuelle (pour debug)
     private String getCurrentAttackName() {
         if (attack.getDamage() == attack.punchDamage) return "Punch";
         if (attack.getDamage() == attack.kickDamage) return "Kick";
@@ -161,36 +167,29 @@ public class Bot extends Character {
         if (attack.getDamage() == attack.speedpunchDamage) return "Speed Punch";
         return "Rien";
     }
-    
 
     @Override
     public void update() {
-        
         super.update();
-
-        attack.update(); // maj de l'attaque 
+        attack.update();
 
         long now = System.currentTimeMillis();
 
-        // Si le bot attaque, pas de nouvelle décision
         if (attackIsActive()) return;
-
-        // Le bot réagit aux actions du joueur
         if (reactToPlayer()) return;
 
-        // Nouvelle décision toutes les demi-secondes
         if (now - lastDecisionTime >= DECISION_INTERVAL) {
             decideaction();
             lastDecisionTime = now;
         }
 
         switch (state) {
-            case MOVE -> { /* le bot bouge */ }
+            case MOVE -> { }
             case ATTACK -> {
-                attack.update(); // mise à jour timer attaque
+                attack.update();
                 if (!attackIsActive()) state = State.IDLE;
             }
-            case IDLE -> { /* le bot ne bouge pas */ }
+            case IDLE -> { }
             default -> {}
         }
     }
@@ -203,29 +202,23 @@ public class Bot extends Character {
         return animations;
     }
 
-// bruitages
-
-@Override
-public void jump() {
-    super.jump();
-    SoundManager.getInstance().playJumpEffect();
-}
-
-
-
-@Override
-public void startAttack(String attackName) {
-
-    super.startAttack(attackName);
-
-    switch (attackName) {
-        case "punch" -> SoundManager.getInstance().playPunchEffect();
-        case "kick" -> SoundManager.getInstance().playKickEffect();
-        case "heightpunch" -> SoundManager.getInstance().playPunchEffect();
-        case "heightkick" -> SoundManager.getInstance().playKickEffect();
-        case "speedpunch" -> SoundManager.getInstance().playPunchEffect();
-        case "speedkick" -> SoundManager.getInstance().playKickEffect();
+    @Override
+    public void jump() {
+        super.jump();
+        SoundManager.getInstance().playJumpEffect();
     }
-}
-    
+
+    @Override
+    public void startAttack(String attackName) {
+        super.startAttack(attackName);
+
+        switch (attackName) {
+            case "punch" -> SoundManager.getInstance().playPunchEffect();
+            case "kick" -> SoundManager.getInstance().playKickEffect();
+            case "heightpunch" -> SoundManager.getInstance().playPunchEffect();
+            case "heightkick" -> SoundManager.getInstance().playKickEffect();
+            case "speedpunch" -> SoundManager.getInstance().playPunchEffect();
+            case "speedkick" -> SoundManager.getInstance().playKickEffect();
+        }
+    }
 }

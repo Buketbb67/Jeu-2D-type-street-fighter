@@ -2,8 +2,6 @@
 *.sh
 .vscode/settings.json
 .vscode/launch.json
-GameTest.java
-/pom.xml
 /target/*
 !/target/reports/
 !/target/reports/apidocs/

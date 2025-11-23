@@ -112,18 +112,21 @@ public class PlayerView {
         double drawX = player.getX();
         double drawY = groundY - drawHeight - player.getY() * scale;
 
-        boolean facingLeft = player.getmoveleft();
+        boolean facingRight = player.isFacingRight();
 
-        if (!facingLeft) {
+        if (facingRight) {
+            // Regarde à droite
             gc.drawImage(currentAnim.sheet, sx, sy, currentAnim.frameWidth, currentAnim.frameHeight,
                     drawX, drawY, drawWidth, drawHeight);
         } else {
+            // Regarde à gauche
             gc.drawImage(currentAnim.sheet, sx + currentAnim.frameWidth, sy,
                     -currentAnim.frameWidth, currentAnim.frameHeight,
                     drawX, drawY, drawWidth, drawHeight);
         }
     }
         // Permet d'afficher un personnage à une position précise (utilisé dans le Menu)
+
     public void renderAt(GraphicsContext gc, double groundY, double centerX, double scaleOverride) {
         if (currentAnim == null || currentAnim.sheet == null) return;
 
@@ -137,9 +140,9 @@ public class PlayerView {
         double drawX = centerX - drawWidth / 2.0;
         double drawY = groundY - drawHeight;
 
-        boolean facingLeft = player.getmoveleft();
+        boolean facingRight = player.isFacingRight();
 
-        if (!facingLeft) {
+        if (facingRight) {
             gc.drawImage(currentAnim.sheet, sx, sy,
                     currentAnim.frameWidth, currentAnim.frameHeight,
                     drawX, drawY, drawWidth, drawHeight);
@@ -219,9 +222,9 @@ public Rectangle2D getHitboxOnScreen(double groundY) {
     double baseX = player.getX();
     double baseY = groundY - drawHeight - player.getY() * s;
 
-    boolean facingLeft = player.getmoveleft();
+    boolean facingRight = player.isFacingRight();
 
-    double hitX = facingLeft ? baseX - offsetX - width : baseX + offsetX;
+    double hitX = facingRight ? baseX + offsetX : baseX - offsetX - width;
     double hitY = baseY + offsetY;
 
     return new Rectangle2D(hitX, hitY, width, height);
