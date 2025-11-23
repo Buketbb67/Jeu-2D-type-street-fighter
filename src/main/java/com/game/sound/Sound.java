@@ -62,6 +62,13 @@ public void setEffectVolume(double volume) {
     effectVolume = volume;
 }
 
+public void stopMusic() {
+        if (soundPlaying != null) {
+            soundPlaying.stop();
+            soundPlaying = null;
+        }
+    }
+
 
     // Jouer une musique (arrête l'ancienne si besoin)
     public void playMusic(MediaPlayer music) {

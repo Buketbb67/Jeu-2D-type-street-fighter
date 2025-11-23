@@ -197,12 +197,11 @@ public class Fight {
     }
 
     // --------------------- END FIGHT ---------------------------
-   // ================== DANS Fight.java ==================
 
     private void endFight() {
         fightEnded = true; 
         
-        String winnerName = null;  // ✅ Nom du personnage gagnant
+        String winnerName = null;  // Nom du personnage gagnant
         
         if (player2 == null) {
             // Mode SOLO : Player vs Bot
@@ -250,8 +249,9 @@ public class Fight {
         PauseTransition pause = new PauseTransition(Duration.seconds(3));
         pause.setOnFinished(e -> {
             root.getChildren().remove(overlay);
-            SoundManager.getInstance().playMenuMusic();
+            
             goBackMenu();
+            
         });
         pause.play();
     }
@@ -290,6 +290,7 @@ public class Fight {
 
     // ----------------------- MENU ------------------------------
     public void goBackMenu(){
+       SoundManager.getInstance().getSound().stopMusic();
         screenManager.showMenu();
 
     }
