@@ -39,6 +39,8 @@ public abstract class Character {
     protected float movespeed = 0;
     protected State state = State.IDLE;
 
+    protected Gamepad gamepad;
+
     protected final float GROUND_LEVEL = 0; // le sol
 
     protected boolean facingRight = true; // le perso regarde à droite 
@@ -61,6 +63,9 @@ public abstract class Character {
         this.height = 90;
         this.movespeed = 3.0f;
     }
+    public Name getName() {
+        return name;
+}
 
     public float getX() {
         return positionX;
@@ -286,6 +291,14 @@ public abstract class Character {
 
     return new Rectangle2D(hitboxhorizontal, hitboxvertical, attackWidth, attackHeight);
 
+    }
+
+    public Gamepad getGamepad() {
+        return gamepad;
+    }
+
+    public void setGamepad(Gamepad gamepad) {
+        this.gamepad = gamepad;
     }
 
 }

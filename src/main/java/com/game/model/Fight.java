@@ -197,46 +197,65 @@ public class Fight {
     }
 
     // --------------------- END FIGHT ---------------------------
+   // ================== DANS Fight.java ==================
+
     private void endFight() {
         fightEnded = true; 
-
-        String winnerText;
+        
+        String winnerName = null;  // ✅ Nom du personnage gagnant
+        
         if (player2 == null) {
-            winnerText = (player.getHealth() <= 0) ? "BOT" : "PLAYER";
+            // Mode SOLO : Player vs Bot
+            if (player.getHealth() <= 0) {
+                // Le bot gagne
+                winnerName = bot.getName().name();  // "Aya", "Buket", etc.
+            } else {
+                // Le player gagne
+                winnerName = player.getName().name();
+            }
         } else {
-            if (player.getHealth() <= 0 && player2.getHealth() <= 0) winnerText = "DRAW";
-            else if (player.getHealth() <= 0) winnerText = "PLAYER 2";
-            else winnerText = "PLAYER 1";
+            // Mode MULTI : Player vs Player
+            if (player.getHealth() <= 0 && player2.getHealth() <= 0) {
+                winnerName = "DRAW";  // Match nul
+            } else if (player.getHealth() <= 0) {
+                // Player 2 gagne
+                winnerName = player2.getName().name();
+            } else {
+                // Player 1 gagne
+                winnerName = player.getName().name();
+            }
         }
-
+        
+        // Overlay semi-transparent
         StackPane overlay = new StackPane();
         overlay.setPrefSize(root.getWidth(), root.getHeight());
         overlay.setStyle("-fx-background-color: rgba(0,0,0,0.5);");
-        Label winnerLabel = new Label(winnerText + " WINS!");
-
+        
+        // Label avec le nom du gagnant (nom enum directement, pas de conversion)
+        Label winnerLabel = new Label(winnerName.toUpperCase() + " IS THE GOAT !");
         winnerLabel.setStyle(
-            "-fx-font-size: 100px;" +                                // format grand
-            "-fx-font-family: 'VT323', 'Consolas', monospace;" +     // style pixel
-            "-fx-text-fill: linear-gradient(#005A9C, white);" +      // bleu  blanc
+            "-fx-font-size: 100px;" +
+            "-fx-font-family: 'VT323', 'Consolas', monospace;" +
+            "-fx-text-fill: linear-gradient(#005A9C, white);" +
             "-fx-font-weight: bold;" +
-            "-fx-effect: dropshadow(gaussian, black, 40, 0.9, 4, 4)," + // halo noir
-                        "dropshadow(gaussian, #005A9C, 10, 0.9, -4, -4);" // halo bleu pixel
+            "-fx-effect: dropshadow(gaussian, black, 40, 0.9, 4, 4)," +
+                        "dropshadow(gaussian, #005A9C, 10, 0.9, -4, -4);"
         );
-
+        
         overlay.getChildren().add(winnerLabel);
         StackPane.setAlignment(winnerLabel, Pos.CENTER);
-
         root.getChildren().add(overlay);
-
+        
+        // Retour au menu après 3 secondes
         PauseTransition pause = new PauseTransition(Duration.seconds(3));
         pause.setOnFinished(e -> {
             root.getChildren().remove(overlay);
-            // Remet la musique du menu
-            SoundManager.getInstance().getSound().playMenuMusic();
+            SoundManager.getInstance().playMenuMusic();
             goBackMenu();
         });
         pause.play();
     }
+
 
 
 

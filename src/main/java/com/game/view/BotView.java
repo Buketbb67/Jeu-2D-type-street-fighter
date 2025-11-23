@@ -106,15 +106,15 @@ public class BotView {
         double drawX = bot.getX();
         double drawY = groundY - drawHeight - bot.getY() * scale;
 
-        boolean facingLeft = bot.getmoveleft();
+        boolean facingRight = bot.isFacingRight();
 
-        if (!facingLeft) {
+        if (facingRight) {
             gc.drawImage(currentAnim.sheet, sx, sy, currentAnim.frameWidth, currentAnim.frameHeight,
-                    drawX, drawY, drawWidth, drawHeight);
+                drawX, drawY, drawWidth, drawHeight);
         } else {
             gc.drawImage(currentAnim.sheet, sx + currentAnim.frameWidth, sy,
-                    -currentAnim.frameWidth, currentAnim.frameHeight,
-                    drawX, drawY, drawWidth, drawHeight);
+                -currentAnim.frameWidth, currentAnim.frameHeight,
+                drawX, drawY, drawWidth, drawHeight);
         }
     }
 
@@ -185,9 +185,9 @@ public Rectangle2D getHitboxOnScreen(double groundY) {
     double baseX = bot.getX();
     double baseY = groundY - drawHeight - bot.getY() * s;
 
-    boolean facingLeft = bot.getmoveleft();
+    boolean facingRight = bot.isFacingRight();
 
-    double hitX = facingLeft ? baseX - offsetX - width : baseX + offsetX;
+    double hitX = facingRight ? baseX + offsetX : baseX - offsetX - width;
     double hitY = baseY + offsetY;
 
     return new Rectangle2D(hitX, hitY, width, height);

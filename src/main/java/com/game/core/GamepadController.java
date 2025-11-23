@@ -1,240 +1,320 @@
 package com.game.core;
 
+import java.nio.ByteBuffer;
+import java.nio.FloatBuffer;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Consumer;
 
+import org.lwjgl.glfw.GLFW;
+
 import javafx.application.Platform;
 import javafx.scene.input.KeyCode;
-import net.java.games.input.Component;
-import net.java.games.input.Controller;
-import net.java.games.input.ControllerEnvironment;
 
+/**
+ * Gere la lecture des entrees d'une manette et les convertit en evenements clavier.
+ * Supporte les configurations pour P1 et P2 avec des touches differentes.
+ */
 public class GamepadController {
-    private Controller gamepad;
+    private int joystickId = -1;
     private boolean isConnected = false;
     private Thread pollThread;
     private boolean running = false;
-    
-    // Callbacks pour envoyer les événements
+
+    // Callbacks pour les evenements de boutons
     private Consumer<GamepadEvent> onButtonPress;
     private Consumer<GamepadEvent> onButtonRelease;
-    
-    // Mapping des boutons vers KeyCode
-    private Map<Component.Identifier, KeyCode> buttonMapping = new HashMap<>();
-    
-    // États précédents
-    private Map<Component.Identifier, Boolean> previousButtonStates = new HashMap<>();
-    private Map<Component.Identifier, Float> previousAxisValues = new HashMap<>();
+
+    // Memorisation des etats precedents pour detecter les changements
+    private Map<Integer, Boolean> previousButtonStates = new HashMap<>();
     private Map<String, Boolean> previousComboStates = new HashMap<>();
-    
-    // Seuil pour les axes (joysticks)
+    private boolean wasLeftPressed = false;
+    private boolean wasRightPressed = false;
+
+    // Seuil de detection pour les axes analogiques
     private static final float AXIS_THRESHOLD = 0.5f;
-    
+    private static boolean glfwInitialized = false;
+
+    // Index des boutons pour DualSense (adapte a ta manette)
+    private static final int BTN_CROSS = 0;      // Croix X
+    private static final int BTN_CIRCLE = 1;     // Cercle O - PUNCH
+    private static final int BTN_SQUARE = 3;     // Carre - KICK 
+    private static final int BTN_TRIANGLE = 2;   // Triangle - JUMP 
+    private static final int BTN_L1 = 4;         // L1
+    private static final int BTN_R1 = 5;         // R1
+
+    // Index des axes
+    private static final int AXIS_LEFT_X = 0;    // Stick gauche horizontal
+    private static final int AXIS_L2 = 4;        // Gachette L2
+    private static final int AXIS_R2 = 5;        // Gachette R2
+
+    // Touches a envoyer selon la configuration
+    private volatile KeyCode keyLeft = KeyCode.Q;
+    private volatile KeyCode keyRight = KeyCode.D;
+    private volatile KeyCode keyJump = KeyCode.Z;
+    private volatile KeyCode keyPunch = KeyCode.A;
+    private volatile KeyCode keyKick = KeyCode.E;
+
+    /**
+     * Initialise GLFW une seule fois pour toute l'application.
+     */
+    static {
+        if (!glfwInitialized) {
+            if (!GLFW.glfwInit()) {
+                throw new IllegalStateException("Impossible d'initialiser GLFW");
+            }
+            glfwInitialized = true;
+            System.out.println("[GamepadController] GLFW initialise");
+        }
+    }
+
+    /**
+     * Constructeur par defaut, cherche la premiere manette disponible.
+     */
     public GamepadController() {
-        detectGamepad();
+        detectGamepad(GLFW.GLFW_JOYSTICK_1);
+    }
+
+    /**
+     * Constructeur avec ID de depart pour la recherche.
+     */
+    public GamepadController(int startFromJoystickId) {
+        detectGamepad(startFromJoystickId);
     }
     
     /**
-     * Détecte automatiquement la première manette connectée
+     * Constructeur avec configuration immediate pour eviter les conflits.
      */
-    private void detectGamepad() {
-        Controller[] controllers = ControllerEnvironment.getDefaultEnvironment().getControllers();
-        
-        for (Controller controller : controllers) {
-            if (controller.getType() == Controller.Type.GAMEPAD || 
-                controller.getType() == Controller.Type.STICK) {
-                gamepad = controller;
+    public GamepadController(int startFromJoystickId, boolean isPlayer2) {
+        detectGamepad(startFromJoystickId);
+        if (isPlayer2) {
+            configureAsPlayer2();
+        } else {
+            configureAsPlayer1();
+        }
+    }
+
+    /**
+     * Detecte la premiere manette disponible a partir d'un ID donne.
+     */
+    private void detectGamepad(int startFrom) {
+        for (int jid = startFrom; jid <= GLFW.GLFW_JOYSTICK_LAST; jid++) {
+            if (GLFW.glfwJoystickPresent(jid)) {
+                joystickId = jid;
                 isConnected = true;
-                System.out.println("Manette détectée : " + controller.getName());
+                String name = GLFW.glfwGetJoystickName(jid);
+                System.out.println("[GamepadController] Manette detectee [ID=" + jid + "]: " + name);
+
+                if (GLFW.glfwJoystickIsGamepad(jid)) {
+                    System.out.println("[GamepadController] Gamepad standard reconnu");
+                }
                 return;
             }
         }
-        
-        System.out.println("Aucune manette détectée");
+        System.out.println("[GamepadController] Aucune manette detectee a partir de l'ID " + startFrom);
     }
-    
+
     /**
-     * Configure le mapping des boutons pour Player 1 (manette PlayStation)
-     * Triangle / L1 / R1 = Jump
-     * O = Punch
-     * Carré = Kick
-     * Stick/D-Pad = Déplacement
-     * O + R2 = Height Punch
-     * Carré + L2 = Height Kick
+     * Configure le controleur pour Player 1.
+     * Envoie les touches: Q/D/Z/A/E
      */
     public void configureAsPlayer1() {
-        // Attaques de base
-        buttonMapping.put(Component.Identifier.Button._1, KeyCode.A);      // Cercle (O) = Punch
-        buttonMapping.put(Component.Identifier.Button._0, KeyCode.E);      // Carré = Kick
+        previousButtonStates.clear();
+        previousComboStates.clear();
+        wasLeftPressed = false;
+        wasRightPressed = false;
         
-        // Sauts (Triangle, L1, R1)
-        buttonMapping.put(Component.Identifier.Button._3, KeyCode.Z);      // Triangle = Jump
-        buttonMapping.put(Component.Identifier.Button._4, KeyCode.Z);      // L1 = Jump
-        buttonMapping.put(Component.Identifier.Button._5, KeyCode.Z);      // R1 = Jump
-        
-        System.out.println(" Manette P1 configurée : O=Punch, Carré=Kick, Triangle/L1/R1=Jump");
+        this.keyLeft = KeyCode.Q;
+        this.keyRight = KeyCode.D;
+        this.keyJump = KeyCode.Z;
+        this.keyPunch = KeyCode.A;
+        this.keyKick = KeyCode.E;
     }
-    
+
     /**
-     * Configure le mapping des boutons pour Player 2
+     * Configure le controleur pour Player 2.
+     * Envoie les touches: LEFT/RIGHT/UP/I/O
      */
     public void configureAsPlayer2() {
-        buttonMapping.put(Component.Identifier.Button._1, KeyCode.NUMPAD1);  // O = Punch
-        buttonMapping.put(Component.Identifier.Button._0, KeyCode.NUMPAD2);  // Carré = Kick
+        previousButtonStates.clear();
+        previousComboStates.clear();
+        wasLeftPressed = false;
+        wasRightPressed = false;
         
-        buttonMapping.put(Component.Identifier.Button._3, KeyCode.UP);       // Triangle = Jump
-        buttonMapping.put(Component.Identifier.Button._4, KeyCode.UP);       // L1 = Jump
-        buttonMapping.put(Component.Identifier.Button._5, KeyCode.UP);       // R1 = Jump
-        
-        System.out.println("🎮 Manette P2 configurée");
+        this.keyLeft = KeyCode.LEFT;
+        this.keyRight = KeyCode.RIGHT;
+        this.keyJump = KeyCode.UP;
+        this.keyPunch = KeyCode.I;
+        this.keyKick = KeyCode.O;
     }
-    
+
     /**
-     * Démarre le polling de la manette dans un thread séparé
+     * Demarre la lecture continue de la manette dans un thread separe.
      */
     public void startPolling() {
         if (!isConnected || running) return;
-        
+
         running = true;
         pollThread = new Thread(() -> {
+            System.out.println("[GamepadController] Thread de lecture demarre");
             while (running) {
                 pollGamepad();
                 try {
-                    Thread.sleep(10); // Poll toutes les 10ms (100Hz)
+                    Thread.sleep(10);
                 } catch (InterruptedException e) {
                     break;
                 }
             }
+            System.out.println("[GamepadController] Thread de lecture termine");
         });
         pollThread.setDaemon(true);
         pollThread.start();
-        System.out.println("Polling de la manette démarré");
     }
-    
+
     /**
-     * Arrête le polling
+     * Arrete la lecture de la manette et nettoie tous les etats.
      */
     public void stopPolling() {
         running = false;
         if (pollThread != null) {
             pollThread.interrupt();
+            try {
+                pollThread.join(100);
+            } catch (InterruptedException e) {
+                // Ignore
+            }
+            pollThread = null;
         }
-        System.out.println("Polling de la manette arrêté");
+        
+        previousButtonStates.clear();
+        previousComboStates.clear();
+        wasLeftPressed = false;
+        wasRightPressed = false;
+        
+        System.out.println("[GamepadController] Polling arrete et etats nettoyes");
     }
-    
+
     /**
-     * Poll la manette et génère des événements
+     * Lit l'etat actuel de la manette et envoie les evenements.
      */
     private void pollGamepad() {
-        if (!gamepad.poll()) {
+        if (!GLFW.glfwJoystickPresent(joystickId)) {
             isConnected = false;
-            System.out.println("⚠️ Manette déconnectée");
+            System.out.println("[GamepadController] Manette deconnectee");
             return;
         }
-        
-        // Lire l'état actuel de tous les composants
-        Map<Component.Identifier, Boolean> currentButtons = new HashMap<>();
-        Map<Component.Identifier, Float> currentAxes = new HashMap<>();
-        
-        Component[] components = gamepad.getComponents();
-        for (Component component : components) {
-            Component.Identifier id = component.getIdentifier();
-            float value = component.getPollData();
-            
-            if (!component.isAnalog()) {
-                currentButtons.put(id, value > 0.5f);
-            } else {
-                currentAxes.put(id, value);
-            }
+
+        ByteBuffer buttons = GLFW.glfwGetJoystickButtons(joystickId);
+        if (buttons == null) return;
+
+        FloatBuffer axes = GLFW.glfwGetJoystickAxes(joystickId);
+        if (axes == null || axes.limit() < 6) return;
+
+        // Lecture du stick gauche pour les deplacements
+        float leftStickX = axes.get(AXIS_LEFT_X);
+        boolean leftPressed = leftStickX < -AXIS_THRESHOLD;
+        boolean rightPressed = leftStickX > AXIS_THRESHOLD;
+
+        if (leftPressed && !wasLeftPressed) {
+            sendKeyPress(keyLeft);
+            System.out.println("[GamepadController] Deplacement gauche");
+        } else if (!leftPressed && wasLeftPressed) {
+            sendKeyRelease(keyLeft);
         }
-        
-        // Gestion des axes (stick et D-pad) pour le déplacement
-        for (Map.Entry<Component.Identifier, Float> entry : currentAxes.entrySet()) {
-            handleAxis(entry.getKey(), entry.getValue());
+
+        if (rightPressed && !wasRightPressed) {
+            sendKeyPress(keyRight);
+            System.out.println("[GamepadController] Deplacement droite");
+        } else if (!rightPressed && wasRightPressed) {
+            sendKeyRelease(keyRight);
         }
-        
-        // Récupérer l'état des boutons pour les combos
-        boolean oPressed = currentButtons.getOrDefault(Component.Identifier.Button._1, false);
-        boolean carrePressed = currentButtons.getOrDefault(Component.Identifier.Button._0, false);
-        boolean r2Pressed = currentButtons.getOrDefault(Component.Identifier.Button._7, false);
-        boolean l2Pressed = currentButtons.getOrDefault(Component.Identifier.Button._6, false);
-        
-        // COMBO 1 : O + R2 = heightpunch
-        boolean heightPunchCombo = oPressed && r2Pressed;
+
+        wasLeftPressed = leftPressed;
+        wasRightPressed = rightPressed;
+
+        // Lecture des boutons - Configuration finale correcte
+        boolean circlePressed = getButton(buttons, BTN_CIRCLE);     // Punch (index 1)
+        boolean trianglePressed = getButton(buttons, BTN_TRIANGLE); // Kick (index 3 - TRIANGLE)
+        boolean squarePressed = getButton(buttons, BTN_SQUARE);     // Jump (index 2 - CARRE)
+        boolean l1Pressed = getButton(buttons, BTN_L1);
+        boolean r1Pressed = getButton(buttons, BTN_R1);
+
+        // L1 ou R1 est presse (modificateur pour attaques en l'air)
+        boolean shoulderPressed = l1Pressed || r1Pressed;
+
+        // COMBOS: L1/R1 + Cercle = heightpunch
+        boolean heightPunchCombo = circlePressed && shoulderPressed;
         Boolean prevHeightPunch = previousComboStates.get("heightpunch");
-        
+
         if (heightPunchCombo && (prevHeightPunch == null || !prevHeightPunch)) {
-            sendKeyPress(KeyCode.A);  // Punch
-            sendKeyPress(KeyCode.Z);  // Jump (pour heightpunch)
+            sendKeyPress(keyPunch);
+            sendKeyPress(keyJump);
             previousComboStates.put("heightpunch", true);
+            System.out.println("[GamepadController] COMBO heightpunch active (L1/R1 + Cercle)");
         } else if (!heightPunchCombo && prevHeightPunch != null && prevHeightPunch) {
-            sendKeyRelease(KeyCode.A);
-            sendKeyRelease(KeyCode.Z);
+            sendKeyRelease(keyPunch);
+            sendKeyRelease(keyJump);
             previousComboStates.put("heightpunch", false);
         }
-        
-        // COMBO 2 : Carré + L2 = heightkick
-        boolean heightKickCombo = carrePressed && l2Pressed;
+
+        // COMBOS: L1/R1 + Triangle = heightkick
+        boolean heightKickCombo = trianglePressed && shoulderPressed;
         Boolean prevHeightKick = previousComboStates.get("heightkick");
-        
+
         if (heightKickCombo && (prevHeightKick == null || !prevHeightKick)) {
-            sendKeyPress(KeyCode.E);  // Kick
-            sendKeyPress(KeyCode.Z);  // Jump (pour heightkick)
+            sendKeyPress(keyKick);
+            sendKeyPress(keyJump);
             previousComboStates.put("heightkick", true);
+            System.out.println("[GamepadController] COMBO heightkick active (L1/R1 + Triangle)");
         } else if (!heightKickCombo && prevHeightKick != null && prevHeightKick) {
-            sendKeyRelease(KeyCode.E);
-            sendKeyRelease(KeyCode.Z);
+            sendKeyRelease(keyKick);
+            sendKeyRelease(keyJump);
             previousComboStates.put("heightkick", false);
         }
-        
-        // Gestion des boutons simples (SEULEMENT si pas en combo)
-        if (!heightPunchCombo && !heightKickCombo) {
-            for (Map.Entry<Component.Identifier, Boolean> entry : currentButtons.entrySet()) {
-                Component.Identifier id = entry.getKey();
-                boolean pressed = entry.getValue();
-                Boolean prevState = previousButtonStates.get(id);
-                
-                // Ignorer L2 et R2 en mode solo
-                if (id == Component.Identifier.Button._6 || id == Component.Identifier.Button._7) {
-                    continue;
-                }
-                
-                if (pressed && (prevState == null || !prevState)) {
-                    handleButtonPress(id);
-                } else if (!pressed && prevState != null && prevState) {
-                    handleButtonRelease(id);
-                }
-                
-                previousButtonStates.put(id, pressed);
-            }
+
+        // BOUTONS SIMPLES (si pas en combo)
+        // Cercle = Punch simple (si L1/R1 pas presse)
+        if (!shoulderPressed) {
+            handleButton(BTN_CIRCLE, circlePressed, keyPunch);
         }
+
+        // Triangle = Kick simple (si L1/R1 pas presse)
+        if (!shoulderPressed) {
+            handleButton(BTN_TRIANGLE, trianglePressed, keyKick);
+        }
+
+        // Carre ou L1/R1 (seul) = Jump
+        boolean jumpAction = squarePressed || (shoulderPressed && !circlePressed && !trianglePressed);
+        handleButton(BTN_SQUARE, jumpAction, keyJump);
     }
-    
+
     /**
-     * Gère un événement de pression de bouton
+     * Lit l'etat d'un bouton depuis le buffer.
      */
-    private void handleButtonPress(Component.Identifier id) {
-        KeyCode mappedKey = buttonMapping.get(id);
-        
-        if (mappedKey != null) {
-            sendKeyPress(mappedKey);
-        }
+    private boolean getButton(ByteBuffer buttons, int index) {
+        if (index >= buttons.limit()) return false;
+        return buttons.get(index) == GLFW.GLFW_PRESS;
     }
-    
+
     /**
-     * Gère un événement de relâchement de bouton
+     * Gere le changement d'etat d'un bouton et envoie les evenements.
      */
-    private void handleButtonRelease(Component.Identifier id) {
-        KeyCode mappedKey = buttonMapping.get(id);
-        
-        if (mappedKey != null) {
-            sendKeyRelease(mappedKey);
+    private void handleButton(int buttonIndex, boolean currentState, KeyCode keyCode) {
+        Boolean prevState = previousButtonStates.get(buttonIndex);
+
+        if (currentState && (prevState == null || !prevState)) {
+            sendKeyPress(keyCode);
+            System.out.println("[GamepadController] Bouton presse: " + keyCode);
         }
+        else if (!currentState && prevState != null && prevState) {
+            sendKeyRelease(keyCode);
+        }
+
+        previousButtonStates.put(buttonIndex, currentState);
     }
-    
+
     /**
-     * Envoie un événement de pression de touche
+     * Envoie un evenement de pression de touche.
      */
     private void sendKeyPress(KeyCode key) {
         if (onButtonPress != null) {
@@ -243,9 +323,9 @@ public class GamepadController {
             );
         }
     }
-    
+
     /**
-     * Envoie un événement de relâchement de touche
+     * Envoie un evenement de relachement de touche.
      */
     private void sendKeyRelease(KeyCode key) {
         if (onButtonRelease != null) {
@@ -254,128 +334,41 @@ public class GamepadController {
             );
         }
     }
-    
-    /**
-     * Gère les axes (joysticks et D-pad)
-     */
-    private void handleAxis(Component.Identifier id, float value) {
-        Float previousValue = previousAxisValues.getOrDefault(id, 0f);
-        
-        // Stick gauche horizontal (gauche/droite)
-        if (id == Component.Identifier.Axis.X) {
-            handleHorizontalAxis(value, previousValue, KeyCode.Q, KeyCode.D);
-        }
-        // D-Pad
-        else if (id == Component.Identifier.Axis.POV) {
-            handleDPad(value, previousValue);
-        }
-        
-        previousAxisValues.put(id, value);
-    }
-    
-    /**
-     * Gère l'axe horizontal (gauche/droite)
-     */
-    private void handleHorizontalAxis(float value, float previousValue, KeyCode leftKey, KeyCode rightKey) {
-        // Mouvement vers la gauche
-        if (value < -AXIS_THRESHOLD && previousValue >= -AXIS_THRESHOLD) {
-            sendKeyPress(leftKey);
-        } else if (value >= -AXIS_THRESHOLD && previousValue < -AXIS_THRESHOLD) {
-            sendKeyRelease(leftKey);
-        }
-        
-        // Mouvement vers la droite
-        if (value > AXIS_THRESHOLD && previousValue <= AXIS_THRESHOLD) {
-            sendKeyPress(rightKey);
-        } else if (value <= AXIS_THRESHOLD && previousValue > AXIS_THRESHOLD) {
-            sendKeyRelease(rightKey);
-        }
-    }
-    
-    /**
-     * Gère le D-Pad (croix directionnelle)
-     */
-    private void handleDPad(float value, float previousValue) {
-        // Le D-pad retourne des valeurs spécifiques selon la direction
-        // 0.25 = Haut, 0.5 = Droite, 0.75 = Bas, 1.0 = Gauche, 0.0 = Centré
-        
-        // Relâchement du D-Pad
-        if (value == 0.0f && previousValue != 0.0f) {
-            sendKeyRelease(KeyCode.Q);
-            sendKeyRelease(KeyCode.D);
-        }
-        // D-Pad Droite
-        else if (value == 0.5f && previousValue != 0.5f) {
-            sendKeyRelease(KeyCode.Q);
-            sendKeyPress(KeyCode.D);
-        }
-        // D-Pad Gauche
-        else if (value == 1.0f && previousValue != 1.0f) {
-            sendKeyRelease(KeyCode.D);
-            sendKeyPress(KeyCode.Q);
-        }
-    }
-    
-    /**
-     * Définit le callback pour les pressions de boutons
-     */
+
     public void setOnButtonPress(Consumer<GamepadEvent> callback) {
         this.onButtonPress = callback;
     }
-    
-    /**
-     * Définit le callback pour les relâchements de boutons
-     */
+
     public void setOnButtonRelease(Consumer<GamepadEvent> callback) {
         this.onButtonRelease = callback;
     }
-    
-    /**
-     * Vérifie si une manette est connectée
-     */
+
     public boolean isConnected() {
         return isConnected;
     }
-    
-    /**
-     * Retourne le nom de la manette
-     */
+
+    public int getJoystickId() {
+        return joystickId;
+    }
+
     public String getGamepadName() {
-        return isConnected ? gamepad.getName() : "Aucune manette";
+        if (!isConnected) return "Aucune manette";
+        return GLFW.glfwGetJoystickName(joystickId);
     }
-    
-    /**
-     * Fonction de debug pour afficher les boutons pressés
-     */
-    public void debugButtons() {
-        if (!isConnected) return;
-        
-        Component[] components = gamepad.getComponents();
-        for (int i = 0; i < components.length; i++) {
-            Component c = components[i];
-            float value = c.getPollData();
-            if (Math.abs(value) > 0.1f) {
-                System.out.println("Component " + i + " (" + c.getName() + "): " + value);
-            }
-        }
-    }
-    
-    /**
-     * Classe interne pour représenter un événement de gamepad
-     */
+
     public static class GamepadEvent {
         private final KeyCode keyCode;
         private final boolean pressed;
-        
+
         public GamepadEvent(KeyCode keyCode, boolean pressed) {
             this.keyCode = keyCode;
             this.pressed = pressed;
         }
-        
+
         public KeyCode getKeyCode() {
             return keyCode;
         }
-        
+
         public boolean isPressed() {
             return pressed;
         }

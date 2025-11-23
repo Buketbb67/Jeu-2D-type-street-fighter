@@ -12,6 +12,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
@@ -19,16 +20,25 @@ import javafx.scene.text.Font;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
+/**
+ * Gère l'affichage des différents écrans du jeu
+ * (menu principal, sélection des personnages, règles, paramètres, écran de fin)
+ */
 public class ScreeenManager {
 
-    protected Stage stage;              // fenêtre principale
-    protected Scene mainScence;         // scène unique à utiliser partout
-    protected StackPane root;           // conteneur racine de la scène
-    protected GameManager gameManager;  // gestionnaire logique du jeu
+    // Attributs JavaFX
+    protected Stage stage;
+    protected Scene mainScence;
+    protected StackPane root;
+    protected GameManager gameManager;
 
+    // Styles réutilisables
+    private static final String PIXEL_FONT = "'Pixelify Sans', 'Press Start 2P', 'VT323', monospace";
+    private static final String EPITECH_BLUE = "#052261";
+    private static final String BTN_STYLE = "-fx-font-family: " + PIXEL_FONT + "; -fx-font-size: 26px; -fx-text-fill: white; -fx-background-color: " + EPITECH_BLUE + "; -fx-padding: 12 35; -fx-border-color: white; -fx-border-width: 2px; -fx-cursor: hand;";
+    private static final String BTN_HOVER_STYLE = "-fx-font-family: " + PIXEL_FONT + "; -fx-font-size: 26px; -fx-text-fill: " + EPITECH_BLUE + "; -fx-background-color: white; -fx-padding: 12 35; -fx-border-color: " + EPITECH_BLUE + "; -fx-border-width: 2px; -fx-cursor: hand;";
 
-   
-    // Constructeur
+    // ==================== CONSTRUCTEUR ====================
 
     public ScreeenManager(Stage stage, Scene scene, StackPane root, GameManager gameManager) {
         this.stage = stage;
@@ -37,152 +47,279 @@ public class ScreeenManager {
         this.gameManager = gameManager;
     }
 
+    // ==================== MENU PRINCIPAL ====================
 
-  
-    // MENU PRINCIPAL
-   
+    /**
+     * Affiche le menu principal avec 4 boutons (Solo, 2 Players, Rules, Settings)
+     */
     public void showMenu() {
         clearScreen();
-        SoundManager.getInstance().playMenuMusic(); // lancer la musique du menu
-
-        // Fond
-        Image bgMenuImg = Main.loadImage("/image/Background.png");
-        if (bgMenuImg != null) {
-            ImageView bgMenuIv = new ImageView(bgMenuImg);
-            bgMenuIv.setPreserveRatio(true);
-            bgMenuIv.setFitWidth(1900);
-            bgMenuIv.setFitHeight(1080);
-            bgMenuIv.setMouseTransparent(true);
-            root.getChildren().add(bgMenuIv);
-        }
+        SoundManager.getInstance().playMenuMusic();
+        addBackground();
 
         VBox menuBox = new VBox(40);
         menuBox.setAlignment(Pos.CENTER);
 
-        // Bouton Solo
-        Button soloBtn = new Button();
-        Image soloImg = Main.loadImage("/image/Solo_Btn.png");
-        if (soloImg != null) {
-            ImageView soloIv = new ImageView(soloImg);
-            soloIv.setPreserveRatio(true);
-            soloIv.setFitWidth(400);
-            soloBtn.setGraphic(soloIv);
-        } else {
-            soloBtn.setText("Solo");
-        }
-        soloBtn.setStyle("-fx-background-color: transparent;");
-        soloBtn.setOnAction(e -> {
-            System.out.println("Bouton Solo cliqué !");
-            showCharacterSelection(false);
-        });
+        // Boutons avec images
+        Button soloBtn = createImageButton("/image/Solo_Btn.png", "Solo", 400);
+        soloBtn.setOnAction(e -> showCharacterSelection(false));
 
-        // Bouton 2 Players
-        Button twoPlayersBtn = new Button();
-        Image twoImg = Main.loadImage("/image/2players_Btn.png");
-        if (twoImg != null) {
-            ImageView twoIv = new ImageView(twoImg);
-            twoIv.setPreserveRatio(true);
-            twoIv.setFitWidth(400);
-            twoPlayersBtn.setGraphic(twoIv);
-        } else {
-            twoPlayersBtn.setText("2 Players");
-        }
-        twoPlayersBtn.setStyle("-fx-background-color: transparent;");
+        Button twoPlayersBtn = createImageButton("/image/2players_Btn.png", "2 Players", 400);
         twoPlayersBtn.setOnAction(e -> showCharacterSelection(true));
 
-        // Bouton Rules
-        Button rulesBtn = new Button();
-        Image rulesImg = Main.loadImage("/image/Rules_Btn.png");
-        if (rulesImg != null) {
-            ImageView rulesIv = new ImageView(rulesImg);
-            rulesIv.setPreserveRatio(true);
-            rulesIv.setFitWidth(400);
-            rulesBtn.setGraphic(rulesIv);
-        } else {
-            rulesBtn.setText("Rules");
-        }
-        rulesBtn.setStyle("-fx-background-color: transparent;");
+        Button rulesBtn = createImageButton("/image/Rules_Btn.png", "Rules", 400);
         rulesBtn.setOnAction(e -> showRules());
 
-        // ----- BOUTON SETTINGS -----
-        Button settingsBtn = new Button();
-        Image settingsImg = Main.loadImage("/image/settings_Btn.png");
-        if (settingsImg != null) {
-            ImageView settingsIv = new ImageView(settingsImg);
-            settingsIv.setPreserveRatio(true);
-            settingsIv.setFitWidth(400);
-            settingsBtn.setGraphic(settingsIv);
-        } else {
-            settingsBtn.setText("Settings");
-        }
-        settingsBtn.setStyle("-fx-background-color: transparent;");
+        Button settingsBtn = createImageButton("/image/settings_Btn.png", "Settings", 400);
         settingsBtn.setOnAction(e -> showSettings());
 
-        // Assemblage
         menuBox.getChildren().addAll(soloBtn, twoPlayersBtn, rulesBtn, settingsBtn);
         root.getChildren().add(menuBox);
-
-        System.out.println("Affichage du MENU principal (Solo, 2Players, Rules et Settings).");
     }
 
-    // ----- Affiche le menu des paramètres -----
-    public void showSettings() {
-        clearScreen();
+    // ==================== RÈGLES ====================
 
-        // ----- FOND D'ÉCRAN -----
-        Image bgMenuImg = Main.loadImage("/image/Background.png"); 
-        if (bgMenuImg != null) {
-            ImageView bgMenuIv = new ImageView(bgMenuImg);
-            bgMenuIv.setPreserveRatio(true);
-            bgMenuIv.setFitWidth(1900);
-            bgMenuIv.setFitHeight(1080);
-            bgMenuIv.setMouseTransparent(true);
-            root.getChildren().add(bgMenuIv);
-        }
-
-        // ----- CONTENEUR PRINCIPAL -----
-        VBox settingsBox = new VBox(40);
-        settingsBox.setAlignment(Pos.CENTER);
-
-        // ----- TITRE -----
-        Label title = new Label("SETTINGS");
-        title.setStyle("-fx-font-size: 50px; -fx-text-fill: black; -fx-font-weight: bold;");
-
-        // ----- BOUTON MUTE -----
-        Button muteBtn = new Button("Mute");
-        muteBtn.setStyle("-fx-font-size: 30px;");
-        muteBtn.setOnAction(e -> {
-            SoundManager.getInstance().muteAll();
-            System.out.println("Sons MUTE");
-        });
-
-        // ----- BOUTON DEMUTE -----
-        Button deMuteBtn = new Button("Demute");
-        deMuteBtn.setStyle("-fx-font-size: 30px;");
-        deMuteBtn.setOnAction(e -> {
-            SoundManager.getInstance().demuteAll();
-            System.out.println("Sons DEMUTE");
-        });
-
-        // ----- BOUTON BACK -----
-        Button backBtn = new Button("Back");
-        backBtn.setStyle("-fx-font-size: 30px;");
-        backBtn.setOnAction(e -> showMenu());
-
-        // ----- ASSEMBLAGE -----
-        settingsBox.getChildren().addAll(title, muteBtn, deMuteBtn, backBtn);
-        root.getChildren().add(settingsBox);
-
-        System.out.println("Affichage du menu SETTINGS.");
-    }
-
-
-  
-    // RÈGLES
-  
+    /**
+     * Affiche l'écran des contrôles et combos
+     */
     public void showRules() {
         clearScreen();
+        addBackground();
 
+        VBox rulesBox = new VBox(30);
+        rulesBox.setAlignment(Pos.CENTER);
+
+        // Titre
+        Label titleLabel = new Label("CONTROLS & COMBOS");
+        titleLabel.setStyle("-fx-font-family: " + PIXEL_FONT + "; -fx-font-size: 50px; -fx-font-weight: bold; -fx-text-fill: " + EPITECH_BLUE + "; -fx-effect: dropshadow(gaussian, white, 2, 0.8, 1, 1);");
+
+        // Bloc de règles
+        String rulesText = 
+            "       Keyboard \n" +
+            "Q/D = Move   Z = Jump   A = Punch   E = Kick\n\n" +
+            "       Controller\n" +
+            "Stick/Arrows = Move    ◻/L1/L2/ = Jump\n" +
+            "○ = Punch   🛆= Kick\n\n" +
+            "       SPECIAL COMBOS\n" +
+            "Jump + Kick = heightkick\n" +
+            "Jump + punch = heightpunch";
+
+        Label rulesLabel = new Label(rulesText);
+        rulesLabel.setStyle("-fx-font-family: " + PIXEL_FONT + "; -fx-font-size: 22px; -fx-text-fill: " + EPITECH_BLUE + "; -fx-background-color: rgba(255,255,255,0.75); -fx-padding: 30; -fx-border-color: " + EPITECH_BLUE + "; -fx-border-width: 3px; -fx-line-spacing: 5px; -fx-effect: dropshadow(gaussian, rgba(5,34,97,0.4), 12, 0.5, 0, 5);");
+
+        // Bouton retour
+        Button backBtn = createStyledButton("BACK TO MENU");
+        backBtn.setOnAction(e -> showMenu());
+
+        rulesBox.getChildren().addAll(titleLabel, rulesLabel, backBtn);
+        root.getChildren().add(rulesBox);
+    }
+
+    // ==================== PARAMÈTRES ====================
+
+    /**
+     * Affiche l'écran des paramètres (mute/demute)
+     */
+    public void showSettings() {
+        clearScreen();
+        addBackground();
+
+        VBox settingsBox = new VBox(30);
+        settingsBox.setAlignment(Pos.CENTER);
+
+        // Titre
+        Label titleLabel = new Label("SETTINGS");
+        titleLabel.setStyle("-fx-font-family: " + PIXEL_FONT + "; -fx-font-size: 50px; -fx-font-weight: bold; -fx-text-fill: " + EPITECH_BLUE + "; -fx-effect: dropshadow(gaussian, white, 2, 0.8, 1, 1);");
+
+        // Boutons mute/demute
+        Button muteBtn = createStyledButton("MUTE SOUNDS");
+        muteBtn.setOnAction(e -> SoundManager.getInstance().muteAll());
+
+        Button deMuteBtn = createStyledButton("UNMUTE SOUNDS");
+        deMuteBtn.setOnAction(e -> SoundManager.getInstance().demuteAll());
+
+        // Bouton retour
+        Button backBtn = createStyledButton("BACK TO MENU");
+        backBtn.setOnAction(e -> showMenu());
+
+        settingsBox.getChildren().addAll(titleLabel, muteBtn, deMuteBtn, backBtn);
+        root.getChildren().add(settingsBox);
+    }
+
+    // ==================== SÉLECTION DES PERSONNAGES ====================
+
+    /**
+     * Affiche l'écran de sélection des personnages 
+     */
+    public void showCharacterSelection(boolean multiplayer) {
+        clearScreen();
+        addBackground();
+
+        // Liste des personnages
+        Name[] characters = {Name.Aya, Name.Buket, Name.Dims, Name.Theo};
+        String[] paths = {"/Chunli/Chunli.png", "/Sakura/Sakura.png", "/Terry/Terry.png", "/Ryu/Ryu.png"};
+
+        // Styles
+        String labelStyle = "-fx-font-size: 34px; -fx-font-family: 'Arial Black'; -fx-font-weight: bold; -fx-text-fill: " + EPITECH_BLUE + "; -fx-effect: dropshadow(gaussian, black, 5, 0.5, 2, 2);";
+        String btnStyle = "-fx-font-size: 50px; -fx-background-color: transparent;";
+
+        // Index des persos sélectionnés
+        final int[] p1Index = {0};
+        final int[] p2Index = {1};
+
+        // Carousel P1
+        VBox p1Box = new VBox(10);
+        p1Box.setAlignment(Pos.CENTER);
+        Label p1Title = new Label("Choose your character : ");
+        p1Title.setStyle(labelStyle);
+        ImageView p1View = new ImageView(Main.loadImage(paths[p1Index[0]]));
+        p1View.setFitWidth(300);
+        p1View.setPreserveRatio(true);
+        Label p1Name = new Label(characters[p1Index[0]].name());
+        p1Name.setStyle(labelStyle);
+
+        Button p1Left = new Button("<");
+        p1Left.setStyle(btnStyle);
+        p1Left.setOnAction(e -> {
+            p1Index[0] = (p1Index[0] - 1 + characters.length) % characters.length;
+            p1View.setImage(Main.loadImage(paths[p1Index[0]]));
+            p1Name.setText(characters[p1Index[0]].name());
+        });
+
+        Button p1Right = new Button(">");
+        p1Right.setStyle(btnStyle);
+        p1Right.setOnAction(e -> {
+            p1Index[0] = (p1Index[0] + 1) % characters.length;
+            p1View.setImage(Main.loadImage(paths[p1Index[0]]));
+            p1Name.setText(characters[p1Index[0]].name());
+        });
+
+        HBox p1Carousel = new HBox(20);
+        p1Carousel.setAlignment(Pos.CENTER);
+        p1Carousel.getChildren().addAll(p1Left, p1View, p1Right);
+        p1Box.getChildren().addAll(p1Title, p1Carousel, p1Name);
+
+        // Carousel P2
+        VBox p2Box = new VBox(10);
+        p2Box.setAlignment(Pos.CENTER);
+        String p2TitleText = multiplayer ? "Choose your character (manette)" : "Choose your opponent ";
+        Label p2Title = new Label(p2TitleText);
+        p2Title.setStyle(labelStyle);
+        ImageView p2View = new ImageView(Main.loadImage(paths[p2Index[0]]));
+        p2View.setFitWidth(300);
+        p2View.setPreserveRatio(true);
+        Label p2Name = new Label(characters[p2Index[0]].name());
+        p2Name.setStyle(labelStyle);
+
+        Button p2Left = new Button("<");
+        p2Left.setStyle(btnStyle);
+        p2Left.setOnAction(e -> {
+            p2Index[0] = (p2Index[0] - 1 + characters.length) % characters.length;
+            p2View.setImage(Main.loadImage(paths[p2Index[0]]));
+            p2Name.setText(characters[p2Index[0]].name());
+        });
+
+        Button p2Right = new Button(">");
+        p2Right.setStyle(btnStyle);
+        p2Right.setOnAction(e -> {
+            p2Index[0] = (p2Index[0] + 1) % characters.length;
+            p2View.setImage(Main.loadImage(paths[p2Index[0]]));
+            p2Name.setText(characters[p2Index[0]].name());
+        });
+
+        HBox p2Carousel = new HBox(20);
+        p2Carousel.setAlignment(Pos.CENTER);
+        p2Carousel.getChildren().addAll(p2Left, p2View, p2Right);
+        p2Box.getChildren().addAll(p2Title, p2Carousel, p2Name);
+
+        // Container des 2 carousels
+        HBox playersBox = new HBox(100);
+        playersBox.setAlignment(Pos.CENTER);
+        playersBox.getChildren().addAll(p1Box, p2Box);
+
+        // Boutons FIGHT et BACK
+        Button selectBtn = createStyledButton("FIGHT!");
+        selectBtn.setOnAction(e -> {
+            String p1Char = characters[p1Index[0]].name();
+            String p2Char = characters[p2Index[0]].name();
+            startGame(p1Char, p2Char, multiplayer);
+        });
+
+        Button backBtn = createStyledButton("BACK TO MENU");
+        backBtn.setOnAction(e -> showMenu());
+
+        HBox buttonsBox = new HBox(30);
+        buttonsBox.setAlignment(Pos.CENTER);
+        buttonsBox.getChildren().addAll(selectBtn, backBtn);
+
+        // Assemblage final
+        VBox mainBox = new VBox(40);
+        mainBox.setAlignment(Pos.CENTER);
+        mainBox.setPadding(new Insets(50, 0, 0, 0));
+        mainBox.getChildren().addAll(playersBox, buttonsBox);
+
+        root.getChildren().add(mainBox);
+    }
+
+    // ==================== LANCEMENT DU JEU ====================
+
+    /**
+     * Démarre une partie avec les 2 personnages choisis
+     */
+    public void startGame(String p1Character, String p2Character, boolean multiplayer) {
+        clearScreen();
+        System.out.println("Début partie : P1=" + p1Character + ", P2=" + p2Character + ", multi=" + multiplayer);
+        SoundManager.getInstance().stopMenuMusic();
+        gameManager.startGame(p1Character, p2Character, multiplayer);
+    }
+
+    public void startGame(String selectedCharacter, boolean multiplayer) {
+        startGame(selectedCharacter, "Buket", multiplayer);
+    }
+
+    // ==================== ÉCRAN DE FIN ====================
+
+    /**
+     * Affiche l'écran du gagnant puis retour au menu après 3 secondes
+     */
+    public void showWinnerScreen(String winnerName) {
+        clearScreen();
+        addBackground();
+
+        String displayName = getDisplayName(winnerName);
+
+        Label winnerLabel = new Label(displayName + " IS THE GOAT !!");
+        winnerLabel.setFont(new Font("Arial", 80));
+        winnerLabel.setTextFill(Color.BLACK);
+
+        root.getChildren().add(winnerLabel);
+        StackPane.setAlignment(winnerLabel, Pos.CENTER);
+
+        // Retour au menu après 3 secondes
+        PauseTransition pause = new PauseTransition(Duration.seconds(3));
+        pause.setOnFinished(e -> showMenu());
+        pause.play();
+    }
+
+    // MÉTHODES UTILITAIRES
+
+    /**
+     * Convertit le nom enum  en nom de personnage 
+     */
+    private String getDisplayName(String enumName) {
+        return switch (enumName) {
+            case "Aya" -> "CHUNLI";
+            case "Buket" -> "SAKURA";
+            case "Dims" -> "TERRY";
+            case "Theo" -> "RYU";
+            default -> enumName.toUpperCase();
+        };
+    }
+
+    /**
+     * Ajoute le fond d'écran
+     */
+    private void addBackground() {
         Image bgMenuImg = Main.loadImage("/image/Background.png");
         if (bgMenuImg != null) {
             ImageView bgMenuIv = new ImageView(bgMenuImg);
@@ -192,176 +329,38 @@ public class ScreeenManager {
             bgMenuIv.setMouseTransparent(true);
             root.getChildren().add(bgMenuIv);
         }
-
-        VBox rulesBox = new VBox(30);
-        rulesBox.setAlignment(Pos.CENTER);
-
-        String rulesText = """
-                Left -> Q
-                Right -> D
-                Jump -> Z
-                Punch -> A
-                Kick -> E
-                Speed Punch -> Left or Right + Punch
-                Speed Kick -> Left or Right + Kick
-                Height Punch -> Jump + Punch
-                Height Kick -> Jump + Kick
-                """;
-
-        Label rulesLabel = new Label(rulesText);
-        rulesLabel.setStyle("-fx-font-size: 30px; -fx-text-fill: black;");
-
-        Button backBtn = new Button("Back to Menu");
-        backBtn.setStyle("-fx-font-size: 24px;");
-        backBtn.setOnAction(e -> showMenu());
-
-        rulesBox.getChildren().addAll(rulesLabel, backBtn);
-        root.getChildren().add(rulesBox);
-
-        System.out.println("Affichage des RÈGLES du jeu.");
     }
 
-
-    // CAROUSEL DE SÉLECTION DES PERSONNAGES
-    
-    public void showCharacterSelection(boolean multiplayer) {
-    clearScreen();
-
-    Image bgMenuImg = Main.loadImage("/image/Background.png");
-    if (bgMenuImg != null) {
-        ImageView bgMenuIv = new ImageView(bgMenuImg);
-        bgMenuIv.setPreserveRatio(true);
-        bgMenuIv.setFitWidth(1900);
-        bgMenuIv.setFitHeight(1080);
-        bgMenuIv.setMouseTransparent(true);
-        root.getChildren().add(bgMenuIv);
+    /**
+     * Crée un bouton avec image ou texte par défaut
+     */
+    private Button createImageButton(String imagePath, String defaultText, int width) {
+        Button btn = new Button();
+        Image img = Main.loadImage(imagePath);
+        if (img != null) {
+            ImageView iv = new ImageView(img);
+            iv.setPreserveRatio(true);
+            iv.setFitWidth(width);
+            btn.setGraphic(iv);
+        } else {
+            btn.setText(defaultText);
+        }
+        btn.setStyle("-fx-background-color: transparent;");
+        return btn;
     }
 
-    VBox selectionBox = new VBox(20);
-    selectionBox.setAlignment(Pos.CENTER);
-
-    Label instructions = new Label("Choose your character:");
-    instructions.setStyle(
-    "-fx-font-size: 34px;" + "-fx-font-family: 'Arial Black';" + "-fx-font-weight: bold;" + "-fx-text-fill: #052261ff;" + "-fx-effect: dropshadow(gaussian, black, 5, 0.5, 2, 2);");
-    instructions.setPadding(new Insets(80, 0, 0, 0));  // top, right, bottom, left
-
-
-
-    //  On passe en ENUM pour correspondre à Player(Object)
-    Name[] characters = {Name.Aya, Name.Buket, Name.Dims, Name.Theo};
-
-    //  Chemins correspondant aux personnages
-    String[] paths = {
-        "/Chunli/Chunli.png",  // Aya
-        "/Sakura/Sakura.png",  // Buket
-        "/Terry/Terry.png"  ,   // Dims 
-        "/Ryu/Ryu.png"  // theo
-    };
-
-    final int[] currentIndex = {0};
-
-    ImageView charView = new ImageView(Main.loadImage(paths[currentIndex[0]]));
-    charView.setFitWidth(400);
-    charView.setPreserveRatio(true);
-
-    Label charName = new Label(characters[currentIndex[0]].name());
-    charName.setStyle("-fx-font-size: 34px;" + "-fx-font-family: 'Arial Black';" + "-fx-font-weight: bold;" + "-fx-text-fill: #052261ff;" + "-fx-effect: dropshadow(gaussian, black, 5, 0.5, 2, 2);");
-
-    Button leftBtn = new Button("<");
-    leftBtn.setStyle("-fx-font-size: 50px; -fx-background-color: transparent;");
-
-    Button rightBtn = new Button(">");
-    rightBtn.setStyle("-fx-font-size: 50px; -fx-background-color: transparent;");
-
-    leftBtn.setOnAction(e -> {
-        currentIndex[0] = (currentIndex[0] - 1 + characters.length) % characters.length;
-        charView.setImage(Main.loadImage(paths[currentIndex[0]]));
-        charName.setText(characters[currentIndex[0]].name());
-    });
-
-    rightBtn.setOnAction(e -> {
-        currentIndex[0] = (currentIndex[0] + 1) % characters.length;
-        charView.setImage(Main.loadImage(paths[currentIndex[0]]));
-        charName.setText(characters[currentIndex[0]].name());
-    });
-
-    javafx.scene.layout.HBox carouselBox = new javafx.scene.layout.HBox(20);
-    carouselBox.setAlignment(Pos.CENTER);
-    carouselBox.getChildren().addAll(leftBtn, charView, rightBtn);
-
-    Button selectBtn = new Button("Select");
-    selectBtn.setStyle( "-fx-font-family: 'VT323', 'Consolas', monospace;" + "-fx-font-size: 28px;" + "-fx-font-weight: light;" + "-fx-text-fill: #3a3a3a;" + "-fx-background-color: linear-gradient(#d0d8e8, #a0b0c0);" +   "-fx-background-radius: 4;" + "-fx-padding: 8 20 8 20;" + "-fx-effect: dropshadow(one-pass-box, #808080, 3, 0, 2, 2);" );                          
-                           
-    selectBtn.setOnAction(e -> {
-        Name selected = characters[currentIndex[0]];
-
-        System.out.println("Selected → " + selected + " | multi=" + multiplayer);
-
-        // IMPORTANT : on envoie selected.name()
-        startGame(selected.name(), multiplayer);
-    });
-
-    Button backBtn = new Button("Back to Menu");
-    backBtn.setStyle( "-fx-font-family: 'VT323', 'Consolas', monospace;" + "-fx-font-size: 28px;" + "-fx-font-weight: bold;" + "-fx-text-fill: #3a3a3a;" + "-fx-background-color: linear-gradient(#d0d8e8, #a0b0c0);" +   "-fx-background-radius: 4;" + "-fx-padding: 8 20 8 20;" + "-fx-effect: dropshadow(one-pass-box, #808080, 3, 0, 2, 2);" );    
-    backBtn.setOnAction(e -> showMenu());
-
-    selectionBox.getChildren().addAll(instructions, carouselBox, charName, selectBtn, backBtn);
-    root.getChildren().add(selectionBox);
-
-    System.out.println("Affichage du carousel de sélection des personnages.");
-}
-
-
-    // LANCEMENT DU JEU
-   
-    public void startGame(String selectedCharacter, boolean multiplayer) {
-        clearScreen();
-        System.out.println("DÉBUT DE LA PARTIE avec le personnage choisi : "
-                + selectedCharacter + ", multiplayer=" + multiplayer);
-        SoundManager.getInstance().stopMenuMusic(); // arrêter la musique du menu
-        gameManager.startGame(selectedCharacter, multiplayer);
+    private Button createStyledButton(String text) {
+        Button btn = new Button(text);
+        btn.setStyle(BTN_STYLE);
+        btn.setOnMouseEntered(e -> btn.setStyle(BTN_HOVER_STYLE));
+        btn.setOnMouseExited(e -> btn.setStyle(BTN_STYLE));
+        return btn;
     }
 
-
-   
-    // CLEAR
-    
+    /**
+     * Efface tous les éléments de l'écran
+     */
     protected void clearScreen() {
         root.getChildren().clear();
     }
-
-    public void showWinnerScreen(String winner) {
-        clearScreen();
-
-        // ----- FOND D'ÉCRAN -----
-        Image bgImg = Main.loadImage("/image/Background.png"); // remplace par le chemin de ton image
-        if (bgImg != null) {
-            ImageView bgIv = new ImageView(bgImg);
-            bgIv.setPreserveRatio(true);
-            bgIv.setFitWidth(1900); // largeur de la scène
-            bgIv.setFitHeight(1080); // hauteur de la scène
-            bgIv.setMouseTransparent(true); // permet de cliquer à travers si nécessaire
-            root.getChildren().add(bgIv); // ajouter le fond en premier
-        }
-
-        // Label central
-        Label winnerLabel = new Label(winner + " WINS!");
-        winnerLabel.setFont(new Font("Arial", 80));
-        winnerLabel.setTextFill(Color.BLACK);
-
-        root.getChildren().add(winnerLabel);
-
-        // Centrer le texte
-        StackPane.setAlignment(winnerLabel, javafx.geometry.Pos.CENTER);
-
-        // Après 5 secondes, revenir au menu
-        PauseTransition pause = new PauseTransition(Duration.seconds(3));
-        pause.setOnFinished(e -> showMenu());
-        pause.play();
-}
-
-
-   
-    
-
 }
