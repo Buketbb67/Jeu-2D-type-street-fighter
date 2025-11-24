@@ -35,7 +35,7 @@ public class GamepadController {
     private static final float AXIS_THRESHOLD = 0.5f;
     private static boolean glfwInitialized = false;
 
-    // Index des boutons pour DualSense (adapte a ta manette)
+    // Index des boutons pour DualSense 
     private static final int BTN_CROSS = 0;      // Croix X
     private static final int BTN_CIRCLE = 1;     // Cercle O - PUNCH
     private static final int BTN_SQUARE = 3;     // Carre - KICK 
@@ -232,7 +232,7 @@ public class GamepadController {
         wasLeftPressed = leftPressed;
         wasRightPressed = rightPressed;
 
-        // Lecture des boutons - Configuration finale correcte
+        // Lecture des boutons 
         boolean circlePressed = getButton(buttons, BTN_CIRCLE);     // Punch (index 1)
         boolean trianglePressed = getButton(buttons, BTN_TRIANGLE); // Kick (index 3 - TRIANGLE)
         boolean squarePressed = getButton(buttons, BTN_SQUARE);     // Jump (index 2 - CARRE)
@@ -272,13 +272,12 @@ public class GamepadController {
             previousComboStates.put("heightkick", false);
         }
 
-        // BOUTONS SIMPLES (si pas en combo)
-        // Cercle = Punch simple (si L1/R1 pas presse)
-        if (!shoulderPressed) {
+        // BOUTONS SIMPLES (
+        // Cercle = Punch simple 
             handleButton(BTN_CIRCLE, circlePressed, keyPunch);
         }
 
-        // Triangle = Kick simple (si L1/R1 pas presse)
+        // Triangle = Kick simple 
         if (!shoulderPressed) {
             handleButton(BTN_TRIANGLE, trianglePressed, keyKick);
         }
