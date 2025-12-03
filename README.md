@@ -2,8 +2,6 @@
 
 Jeu de combat 2D Java/JavaFX.
 
-<img width="1856" height="1011" alt="Capture d’écran du 2025-11-18 14-36-34" src="https://github.com/user-attachments/assets/5688474e-0f16-415c-84fc-553ed325ef5a" />
-
 ## Aperçu
 Application JavaFX minimaliste avec écran d'accueil, sélection de personnage et écran de combat. Le point d'entrée est la classe [`com.game.main.Main`](src/main/java/com/game/main/Main.java).
 
@@ -47,4 +45,3 @@ Application JavaFX minimaliste avec écran d'accueil, sélection de personnage e
 ## Crédit
  - Aya TAZI
  - Buket BAGCI
- - Théo MATHIEU
