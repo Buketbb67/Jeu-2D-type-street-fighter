@@ -272,20 +272,21 @@ public class GamepadController {
             previousComboStates.put("heightkick", false);
         }
 
-        // BOUTONS SIMPLES (
-        // Cercle = Punch simple 
-            handleButton(BTN_CIRCLE, circlePressed, keyPunch);
-        }
+        // BOUTONS SIMPLES
+            // Cercle = Punch simple
+            if (!shoulderPressed) {
+                handleButton(BTN_CIRCLE, circlePressed, keyPunch);
+            }
 
-        // Triangle = Kick simple 
-        if (!shoulderPressed) {
-            handleButton(BTN_TRIANGLE, trianglePressed, keyKick);
-        }
+            // Triangle = Kick simple
+            if (!shoulderPressed) {
+                handleButton(BTN_TRIANGLE, trianglePressed, keyKick);
+            }
 
-        // Carre ou L1/R1 (seul) = Jump
-        boolean jumpAction = squarePressed || (shoulderPressed && !circlePressed && !trianglePressed);
-        handleButton(BTN_SQUARE, jumpAction, keyJump);
-    }
+            // Carre ou L1/R1 (seul) = Jump
+            boolean jumpAction = squarePressed || (shoulderPressed && !circlePressed && !trianglePressed);
+            handleButton(BTN_SQUARE, jumpAction, keyJump);
+                }
 
     /**
      * Lit l'etat d'un bouton depuis le buffer.
